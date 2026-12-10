@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>아연의 첫 웹사이트</title>
+  <!-- 외부 스타일시트 연결 -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- defer: HTML을 다 읽은 다음에 JS를 실행 -->
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+  <!-- ===== Header: 로고 + 메뉴 + 다크모드 버튼 ===== -->
+  <header class="header">
+    <nav class="nav">
+      <a href="#hero" class="nav__logo">IAY</a>
+
+      <ul class="nav__menu">
+        <li><a href="#about" class="nav__link">About</a></li>
+        <li><a href="#skills" class="nav__link">Skills</a></li>
+        <li><a href="#projects" class="nav__link">Projects</a></li>
+        <li><a href="#contact" class="nav__link">Contact</a></li>
+      </ul>
+
+      <div class="nav__buttons">
+        <button type="button" class="theme-toggle" aria-label="다크 모드 전환">🌙</button>
+        <button type="button" class="hamburger" aria-label="메뉴 열기" aria-expanded="false">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== Hero: 인사말 + CTA 버튼 ===== -->
+    <section id="hero" class="hero">
+      <p class="hero__greeting">Hello!</p>
+      <h1 class="hero__title">I am <span class="hero__name">이아연</span>.</h1>
+      <p class="hero__desc">비전공자로 AI를 통해 코딩을 배우고 있어요.</p>
+      <div class="hero__buttons">
+        <a href="#projects" class="btn btn--primary">View Projects</a>
+        <a href="#contact" class="btn btn--outline">Contact</a>
+      </div>
+    </section>
+
+    <!-- ===== About: 자기소개 + 프로필 이미지 ===== -->
+    <section id="about" class="section about">
+      <h2 class="section__title">About Me</h2>
+      <div class="about__content">
+        <img src="images/profile.svg" alt="이아연의 프로필 일러스트" class="about__img">
+        <div class="about__text">
+          <p>안녕하세요, 이아연입니다.</p>
+          <p>프로그래밍을 전공하지 않았지만, AI와 함께 하나씩 직접 만들어 보며 웹 개발을 배우고 있어요.
+             이 사이트도 HTML, CSS, JavaScript만으로 처음부터 만든 첫 포트폴리오입니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Skills: 기술 스택 목록 ===== -->
+    <section id="skills" class="section skills">
+      <h2 class="section__title">Skills</h2>
+      <ul class="skills__list">
+        <li class="skills__item">HTML</li>
+        <li class="skills__item">CSS</li>
+        <li class="skills__item">JavaScript</li>
+        <li class="skills__item">Python</li>
+        <li class="skills__item">Git / GitHub</li>
+      </ul>
+    </section>
+
+    <!-- ===== Projects: GitHub API로 불러온 카드가 들어갈 자리 ===== -->
+    <section id="projects" class="section projects">
+      <h2 class="section__title">Projects</h2>
+      <!-- 로딩/에러/빈 상태 메시지가 표시될 곳 -->
+      <div class="projects__status"></div>
+      <!-- 저장소 카드들이 JS로 채워질 곳 -->
+      <div class="projects__grid"></div>
+    </section>
+
+    <!-- ===== Contact: 문의 폼 ===== -->
+    <section id="contact" class="section contact">
+      <h2 class="section__title">Contact</h2>
+      <form class="contact__form" novalidate>
+        <div class="form__group">
+          <label for="name">이름</label>
+          <input type="text" id="name" name="name" placeholder="이름을 입력하세요">
+          <p class="form__error" id="name-error"></p>
+        </div>
+        <div class="form__group">
+          <label for="email">이메일</label>
+          <input type="email" id="email" name="email" placeholder="example@email.com">
+          <p class="form__error" id="email-error"></p>
+        </div>
+        <div class="form__group">
+          <label for="message">메시지</label>
+          <textarea id="message" name="message" rows="5" placeholder="메시지를 입력하세요"></textarea>
+          <p class="form__error" id="message-error"></p>
+        </div>
+        <button type="submit" class="btn btn--primary">Send</button>
+        <p class="form__success"></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- ===== Footer: 저작권 + 소셜 링크 ===== -->
+  <footer class="footer">
+    <p>&copy; 2026 이아연</p>
+    <ul class="footer__links">
+      <li><a href="https://github.com/iyeon0654" target="_blank" rel="noopener">GitHub</a></li>
+    </ul>
+  </footer>
+
+  <!-- 스크롤 탑 버튼 -->
+  <button type="button" class="scroll-top" aria-label="맨 위로 이동">↑</button>
+
+</body>
+</html>

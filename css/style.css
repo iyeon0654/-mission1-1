@@ -1,0 +1,24 @@
+/* 2단계(CSS)에서 채울 예정 */
+:root {
+  --color-bg: #f3e8ff;     
+  --color-text: #2d2438;
+  --color-primary: #8b5cf6;
+}
+body {
+  font-family: sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+.about__img {
+  width: 200px;
+}
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nav__menu {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+}
