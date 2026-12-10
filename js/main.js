@@ -104,7 +104,14 @@ anchorLinks.forEach((link) => {
    ========================================================= */
 const handleScroll = () => {
   const { scrollY } = window; // 구조분해 할당
-  header.classList.toggle('scrolled', scrollY >= NAV_SCROLL_THRESHOLD);
+  // 네비게이션 배경: 기준값 이상이면 클래스 추가(add), 아니면 제거(remove)
+  if (scrollY >= NAV_SCROLL_THRESHOLD) {
+    header.classList.add('scrolled');
+  } else {
+    header.classList.remove('scrolled');
+  }
+
+  // 맨 위로 버튼: toggle(클래스 이름, 조건) → 조건이 참이면 붙이고, 거짓이면 뗌
   scrollTopBtn.classList.toggle('show', scrollY >= SCROLL_TOP_THRESHOLD);
 };
 
