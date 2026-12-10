@@ -59,6 +59,9 @@ https://iyeon0654.github.io/-mission1-1/
 | 스크롤 애니메이션 | Intersection Observer로 섹션이 보일 때 나타나는 효과 |
 | GitHub 프로젝트 | GitHub API로 저장소 목록을 불러와 카드로 렌더링 (fork 저장소 제외) |
 | 폼 유효성 검사 | 빈 값 / 이메일 형식 검사, 입력칸 아래 에러 메시지, 제출 시 성공 메시지 |
+| 언어별 필터 (보너스) | 저장소 언어로 필터 버튼을 자동 생성, 클릭하면 해당 언어 프로젝트만 표시 (`array.filter()`) |
+| 타이핑 효과 (보너스) | Hero 소개 문장이 타자기처럼 한 글자씩 나타남 |
+| 시스템 다크 모드 감지 (보너스) | 처음 방문 시 `prefers-color-scheme`으로 시스템 설정을 따라감 |
 
 ## 기준값
 
@@ -67,6 +70,7 @@ https://iyeon0654.github.io/-mission1-1/
 | 스크롤 탑 버튼 표시 | 스크롤 **300px** 이상 |
 | 네비게이션 배경 변경 | 스크롤 **60px** 이상 |
 | 스크롤 애니메이션 임계값 (threshold) | **0.2** (섹션의 20%가 보일 때) |
+| 타이핑 속도 | 한 글자당 **80ms** |
 
 ## 상태와 렌더링 흐름
 
@@ -74,6 +78,7 @@ https://iyeon0654.github.io/-mission1-1/
 2. **API 호출**: 요청 시작 → `loading` / `success` / `empty` / `error` 상태 변경 → Projects 섹션 렌더링 변경
 3. **폼 입력**: 입력 → `formErrors` 상태 변경 → 에러 메시지 표시 / 숨김
 4. **햄버거 메뉴**: 클릭 → `isMenuOpen` 상태 변경 → 메뉴 표시 / 숨김
+5. **필터 버튼**: 클릭 → `filter` 상태 변경 → 프로젝트 목록 변경
 
 ## GitHub API 상태별 화면
 
@@ -150,6 +155,7 @@ https://iyeon0654.github.io/-mission1-1/
 - [x] 다크 모드 토글 → 테마 상태 변경 → 전체 화면 스타일 변경
 - [x] API 호출 → 로딩/성공/에러 상태 변경 → Projects 렌더링 변경
 - [x] 폼 입력 → 유효성 상태 변경 → 에러 메시지 표시/숨김
+- [x] (선택) 필터 버튼 클릭 → 필터 상태 변경 → 프로젝트 목록 변경
 
 ### 10. 배포
 - [x] GitHub Pages 배포
@@ -162,8 +168,8 @@ https://iyeon0654.github.io/-mission1-1/
 - [x] 최신 Chrome 브라우저에서 정상 동작
 
 ### 보너스 과제 (선택)
-- [ ] 프로젝트 언어별 필터링
-- [ ] Hero 타이핑 효과
+- [x] 프로젝트 언어별 필터링 (`array.filter()`)
+- [x] Hero 타이핑 효과
 - [ ] 폼 실제 전송 (Formspree / EmailJS)
 - [x] 시스템 다크 모드 감지 (`prefers-color-scheme`)
 
@@ -171,3 +177,4 @@ https://iyeon0654.github.io/-mission1-1/
 
 - 문의 폼은 유효성 검사와 성공 메시지 표시까지 구현했으며, 실제 이메일 전송은 하지 않습니다.
 - 시스템 설정이 다크 모드이면 처음 방문할 때 다크 모드로 시작합니다. (`prefers-color-scheme`)
+- 움직임 줄이기 설정을 켠 사용자에게는 타이핑 효과와 스크롤 애니메이션을 보여 주지 않습니다. (`prefers-reduced-motion`)

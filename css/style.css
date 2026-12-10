@@ -216,7 +216,22 @@ section[id] {
 }
 
 .hero__desc {
+  min-height: 1.6em; /* 타이핑 중에 글자가 없어도 높이를 유지해서 화면이 덜컹거리지 않게 */
   color: var(--color-muted);
+}
+
+/* 보너스: 타이핑 효과의 깜빡이는 커서 */
+.typing-cursor::after {
+  content: '|';
+  margin-left: 2px;
+  color: var(--color-primary);
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .hero__buttons {
@@ -284,8 +299,10 @@ section[id] {
    --------------------------------------------------------- */
 .projects__grid {
   display: grid;
-  /* 카드 최소 260px, 남는 공간은 똑같이(1fr) 나눔 → 화면 폭에 따라 1~3열 자동 */
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  /* 카드 폭 260~300px 사이 → 화면 폭에 따라 1~3열 자동 (auto-fit)
+     필터로 카드가 1~2개만 남아도 너무 넓어지지 않고 가운데 정렬 */
+  grid-template-columns: repeat(auto-fit, minmax(260px, 300px));
+  justify-content: center;
   gap: 24px;
 }
 
@@ -332,6 +349,42 @@ section[id] {
 
 .project-card__link:hover {
   text-decoration: underline;
+}
+
+/* 보너스: 언어별 필터 버튼 */
+.projects__filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-bottom: 32px;
+}
+
+.projects__filters:empty {
+  display: none;
+}
+
+.filter-btn {
+  padding: 6px 16px;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.3s, background-color 0.3s, color 0.3s;
+}
+
+.filter-btn:hover {
+  border-color: var(--color-primary);
+}
+
+/* 선택된 필터 */
+.filter-btn.active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
 }
 
 /* 로딩 / 에러 / 빈 상태 메시지 */

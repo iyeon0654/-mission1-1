@@ -23,7 +23,9 @@ const navMenu = document.querySelector('.nav__menu');
 const anchorLinks = document.querySelectorAll('a[href^="#"]'); // #으로 시작하는 링크 전부
 const scrollTopBtn = document.querySelector('.scroll-top');
 const sections = document.querySelectorAll('.section');
+const projectsFilters = document.querySelector('.projects__filters');
 const projectsStatus = document.querySelector('.projects__status');
+const heroDesc = document.querySelector('.hero__desc');
 const projectsGrid = document.querySelector('.projects__grid');
 const contactForm = document.querySelector('.contact__form');
 const formSuccess = document.querySelector('.form__success');
@@ -150,6 +152,7 @@ const projectsState = {
   status: 'loading', // 'loading' | 'success' | 'empty' | 'error'
   repos: [],
   errorMessage: '',
+  filter: '전체', // 보너스: 지금 선택된 언어 필터
 };
 
 // 저장소 설명 등에 들어 있는 특수문자가 HTML로 해석되지 않도록 바꿔 줌
@@ -177,9 +180,37 @@ const createProjectCard = ({ name, description, html_url, language, stargazers_c
   </article>
 `;
 
+// 저장소의 언어 꺼내기 (언어 정보가 없으면 '기타')
+const getLanguage = ({ language }) => language ?? '기타';
+
+// 보너스: 언어별 필터 버튼 그리기
+const renderFilters = () => {
+  const { status, repos, filter } = projectsState;
+
+  if (status !== 'success') {
+    projectsFilters.innerHTML = '';
+    return;
+  }
+
+  // Set으로 중복을 없앤 언어 목록 앞에 '전체'를 붙임
+  const languages = ['전체', ...new Set(repos.map(getLanguage))];
+
+  projectsFilters.innerHTML = languages
+    .map((language) => {
+      const isActive = language === filter;
+      return `
+        <button type="button" class="filter-btn ${isActive ? 'active' : ''}"
+          data-language="${escapeHTML(language)}" aria-pressed="${isActive}">
+          ${escapeHTML(language)}
+        </button>
+      `;
+    })
+    .join('');
+};
+
 // 상태 → 화면
 const renderProjects = () => {
-  const { status, repos, errorMessage } = projectsState;
+  const { status, repos, errorMessage, filter } = projectsState;
 
   projectsStatus.innerHTML = '';
   projectsGrid.innerHTML = '';
@@ -197,14 +228,21 @@ const renderProjects = () => {
   } else if (status === 'empty') {
     projectsStatus.innerHTML = '<p>표시할 프로젝트가 없습니다.</p>';
   } else {
+    // filter: 선택한 언어의 저장소만 남기기 ('전체'면 모두)
+    const visibleRepos =
+      filter === '전체' ? repos : repos.filter((repo) => getLanguage(repo) === filter);
+
     // map: 저장소 배열 → 카드 HTML 배열 → join으로 하나의 문자열로 합치기
-    projectsGrid.innerHTML = repos.map(createProjectCard).join('');
+    projectsGrid.innerHTML = visibleRepos.map(createProjectCard).join('');
   }
+
+  renderFilters();
 };
 
 // API 호출 (fetch + async/await + try/catch)
 const fetchProjects = async () => {
   projectsState.status = 'loading';
+  projectsState.filter = '전체';
   renderProjects();
 
   try {
@@ -236,6 +274,15 @@ const fetchProjects = async () => {
 // '다시 시도' 버튼은 나중에 생기므로, 바깥 상자에 이벤트를 걸어 둠 (이벤트 위임)
 projectsStatus.addEventListener('click', (event) => {
   if (event.target.closest('.retry-btn')) fetchProjects();
+});
+
+// 보너스: 필터 버튼 클릭 → filter 상태 변경 → 프로젝트 목록 다시 그리기 (이벤트 위임)
+projectsFilters.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-btn');
+  if (!button) return;
+
+  projectsState.filter = button.dataset.language;
+  renderProjects();
 });
 
 fetchProjects();
@@ -300,3 +347,32 @@ contactForm.addEventListener('submit', (event) => {
   formSuccess.textContent = '메시지가 전송되었습니다. 감사합니다! 😊';
   contactForm.reset();
 });
+
+/* =========================================================
+   9. 보너스: Hero 타이핑 효과
+   한 글자씩 보여 줄 글자 수(index) 상태 → 글자 수만큼 화면에 표시
+   ========================================================= */
+const TYPING_SPEED = 80;  // 한 글자가 나타나는 간격 (밀리초, 1000 = 1초)
+const TYPING_DELAY = 400; // 페이지가 열리고 타이핑을 시작하기까지 기다리는 시간
+
+const startTyping = () => {
+  // 움직임 줄이기 설정을 켠 사용자에게는 글자를 그대로 보여 줌
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion) return;
+
+  const chars = Array.from(heroDesc.textContent.trim()); // 문장을 글자 하나하나로 나누기
+  let index = 0; // 상태: 지금까지 보여 준 글자 수
+
+  heroDesc.textContent = '';
+  heroDesc.classList.add('typing-cursor'); // 깜빡이는 커서 표시
+
+  const typeNext = () => {
+    index += 1;
+    heroDesc.textContent = chars.slice(0, index).join('');
+    if (index < chars.length) setTimeout(typeNext, TYPING_SPEED);
+  };
+
+  setTimeout(typeNext, TYPING_DELAY);
+};
+
+startTyping();
