@@ -22,3 +22,51 @@ body {
   gap: 24px;
   list-style: none;
 }
+.nav__logo,
+.nav__link {
+  color: var(--color-text);
+  text-decoration: none;
+}
+.nav__link {
+  transition: color 0.3s;
+}
+
+.nav__link:hover {
+  color: var(--color-primary);
+}
+.btn {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.btn--primary {
+  background-color: var(--color-primary);
+  color: white;
+}
+.btn--outline {
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
+}
+.btn {
+  transition: transform 0.3s;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+}
+.hero {
+  text-align: center;
+  padding: 120px 20px;
+}
+
+.hero__name {
+  color: var(--color-primary);
+}
+
+.hero__buttons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
