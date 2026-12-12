@@ -15,6 +15,7 @@
 8. [GitHub API 상태별 화면](#github-api-상태별-화면)
 9. [미션 체크리스트](#미션-체크리스트)
 10. [참고](#참고)
+11. [공부 노트](#공부-노트) 📚 이 프로젝트에서 배운 내용 정리
 
 ## 배포 URL
 
@@ -178,3 +179,906 @@ https://iyeon0654.github.io/-mission1-1/
 - 문의 폼은 유효성 검사와 성공 메시지 표시까지 구현했으며, 실제 이메일 전송은 하지 않습니다.
 - 시스템 설정이 다크 모드이면 처음 방문할 때 다크 모드로 시작합니다. (`prefers-color-scheme`)
 - 움직임 줄이기 설정을 켠 사용자에게는 타이핑 효과와 스크롤 애니메이션을 보여 주지 않습니다. (`prefers-reduced-motion`)
+
+---
+
+## 공부 노트
+
+이 프로젝트를 만들면서 **같이 배운 내용**을 비전공자 눈높이로 정리한 노트입니다.
+위에서부터 순서대로 읽으면 "웹페이지가 어떻게 만들어지는지 → 어떻게 움직이는지 → 어떻게 세상에 올리는지"가 이어집니다.
+
+> 💡 **공부 팁**: 설명을 읽고 끝내지 말고, 코드 한 줄을 **지웠다가 `Ctrl + Z`로 되돌려 보세요.** 화면에서 무엇이 사라지는지 보면 그 줄이 하는 일을 바로 알 수 있어요. 각 항목의 🧪 **직접 해보기**가 그 연습이에요.
+
+### 공부 노트 목차
+
+**1부. 웹페이지 만들기 (HTML, CSS)**
+1. [웹페이지의 세 가지 재료](#1-웹페이지의-세-가지-재료)
+2. [HTML 기초](#2-html-기초)
+3. [시맨틱 태그와 구조 설계](#3-시맨틱-태그와-구조-설계)
+4. [CSS 기초](#4-css-기초)
+5. [CSS 변수와 다크 모드](#5-css-변수와-다크-모드)
+6. [여백 padding과 margin](#6-여백-padding과-margin)
+7. [Flexbox와 Grid](#7-flexbox와-grid)
+8. [반응형과 모바일 퍼스트](#8-반응형과-모바일-퍼스트)
+9. [hover transition 애니메이션](#9-hover-transition-애니메이션)
+
+**2부. 웹페이지 움직이기 (JavaScript)**
+
+10. [JavaScript 기초 문법](#10-javascript-기초-문법)
+11. [DOM 선택과 이벤트](#11-dom-선택과-이벤트)
+12. [상태와 렌더링 흐름](#12-상태와-렌더링-흐름)
+13. [배열 메서드 map filter forEach](#13-배열-메서드-map-filter-foreach)
+14. [비동기 처리와 GitHub API](#14-비동기-처리와-github-api)
+15. [그 밖의 기능들](#15-그-밖의-기능들)
+
+**3부. 저장하고 올리기 (Git, 배포)**
+
+16. [Git과 GitHub](#16-git과-github)
+17. [GitHub Pages 배포](#17-github-pages-배포)
+18. [개발 환경과 자주 겪은 문제](#18-개발-환경과-자주-겪은-문제)
+19. [과제 목표 설명 연습](#19-과제-목표-설명-연습)
+
+---
+
+### 1. 웹페이지의 세 가지 재료
+
+웹페이지는 세 종류의 파일이 힘을 합쳐 만들어져요. 사람 몸에 비유하면 이렇습니다.
+
+| 파일 | 비유 | 하는 일 | 이 프로젝트의 파일 |
+|---|---|---|---|
+| **HTML** | 뼈대 | 제목, 사진, 버튼 같은 **내용과 구조** | `index.html` |
+| **CSS** | 옷, 화장 | 색깔, 크기, 배치 같은 **꾸미기** | `css/style.css` |
+| **JavaScript** | 근육 | 버튼을 누르면 뭔가 바뀌는 **움직임** | `js/main.js` |
+
+그래서 만드는 순서도 **뼈대(HTML) → 옷(CSS) → 움직임(JS)** 이었어요.
+React, Vue 같은 유명한 도구들도 결국 브라우저에서는 이 세 가지로 바뀌어서 동작해요. 그래서 이 세 가지가 웹 개발의 기초예요.
+
+---
+
+### 2. HTML 기초
+
+#### 태그
+
+HTML은 `< >` 꺾쇠로 감싼 **태그**로 이루어져 있어요. 대부분 **여는 태그**와 **닫는 태그**가 짝을 이뤄요.
+
+```html
+<title>아연의 첫 웹사이트</title>
+ ↑ 여는 태그             ↑ 닫는 태그 (앞에 / 가 붙음)
+```
+
+그 사이에 든 것이 태그의 "알맹이"예요. 상자에 물건을 넣고 뚜껑을 닫는 것과 같아요.
+
+#### head와 body
+
+```html
+<!DOCTYPE html>          ← "이건 HTML 문서예요" 표시
+<html lang="ko">         ← 페이지 전체를 감싸는 가장 큰 상자 (한국어 페이지)
+<head>                   ← 화면에 안 보이는 설정
+  <meta charset="UTF-8">                 ← 한글 안 깨지게
+  <meta name="viewport" content="...">   ← 휴대폰에서도 화면 크기에 맞게
+  <title>아연의 첫 웹사이트</title>        ← 브라우저 탭 제목
+  <link rel="stylesheet" href="css/style.css">   ← 옷(CSS) 연결
+  <script src="js/main.js" defer></script>       ← 근육(JS) 연결
+</head>
+<body>                   ← 여기부터 화면에 실제로 보이는 내용
+```
+
+- `<head>`는 **설정과 연결**, `<body>`는 **보이는 내용**이에요.
+- HTML은 **위에서 아래로 쓴 순서대로** 화면에 쌓여요. CSS를 입히기 전에는 글자와 그림이 세로로 쭉 나열돼 보여요.
+
+#### class (이름표)
+
+```html
+<img src="images/profile.svg" alt="..." class="about__img">
+```
+
+`class`는 태그에 붙이는 **이름표**예요. CSS와 JS는 이 이름표를 보고 "누구를 꾸밀지, 누구를 움직일지" 찾아요.
+이름표는 띄어쓰기로 여러 개 붙일 수 있어요. 예를 들어 `class="btn btn--primary"`는 "버튼 공통 모양" + "보라색으로 꽉 찬 모양" 두 개를 붙인 거예요.
+
+> 이름에 쓴 `__`와 `--`는 **BEM**이라는 이름 짓기 습관이에요. `nav__link`는 "nav 안의 link", `btn--primary`는 "btn의 primary 버전"이라는 뜻이에요. 이름만 봐도 어디에 속한 건지 알 수 있어요.
+
+🧪 **직접 해보기**: `<title>` 안의 글자를 바꾸고 저장하면 브라우저 탭 제목이 바뀌어요.
+
+---
+
+### 3. 시맨틱 태그와 구조 설계
+
+#### 시맨틱 태그란?
+
+**이름만 봐도 역할을 알 수 있는 태그**예요. 모든 걸 `<div>`로 감싸도 화면은 똑같이 만들 수 있지만, 그러면 코드만 보고는 어디가 메뉴고 어디가 본문인지 알 수 없어요.
+
+| 태그 | 뜻 | 이 프로젝트에서 |
+|---|---|---|
+| `<header>` | 머리글 | 맨 위 로고와 메뉴 영역 |
+| `<nav>` | 내비게이션(길 안내) | 메뉴 링크 모음 |
+| `<main>` | 본문 | Hero부터 Contact까지 |
+| `<section>` | 주제별 구역 | Hero, About, Skills, Projects, Contact |
+| `<article>` | 혼자 떼어 놔도 의미가 있는 내용 | 프로젝트 카드 하나하나 |
+| `<footer>` | 바닥글 | 저작권, GitHub 링크 |
+
+#### 왜 쓰나요?
+
+1. **사람이 읽기 쉬워요.** 코드를 열자마자 구조가 보여요.
+2. **시각장애인용 스크린리더**가 "여기는 메뉴, 여기는 본문"이라고 정확히 읽어 줄 수 있어요.
+3. **검색엔진**이 페이지의 중요한 내용이 어디인지 이해해요.
+
+#### 이 프로젝트의 구조 설계 기준
+
+```
+<body>
+ ├─ <header>              ← 어느 위치에서든 필요한 메뉴
+ │   └─ <nav>
+ ├─ <main>                ← 본문은 하나로 묶음
+ │   ├─ <section id="hero">      첫인상 (인사말 + 버튼)
+ │   ├─ <section id="about">     나는 누구인가
+ │   ├─ <section id="skills">    무엇을 할 수 있나
+ │   ├─ <section id="projects">  무엇을 만들었나 → 카드마다 <article>
+ │   └─ <section id="contact">   연락하기
+ └─ <footer>              ← 저작권, 링크
+```
+
+- **기준 1**: 방문자가 위에서 아래로 읽는 순서대로 "인사 → 소개 → 실력 → 결과물 → 연락" 흐름으로 배치했어요.
+- **기준 2**: 주제가 바뀔 때마다 `<section>`으로 나눴어요.
+- **기준 3**: 프로젝트 카드는 하나만 떼어 놔도 의미가 있어서 `<article>`을 썼어요.
+
+#### 함께 지킨 규칙들
+
+- **앵커 링크**: 메뉴의 `href="#about"`은 `id="about"`인 섹션으로 이동하라는 뜻이에요.
+- **alt 속성**: `<img alt="이아연의 프로필 일러스트">`처럼 그림을 글로 설명해요. 그림이 안 뜨거나 스크린리더로 읽을 때 이 글이 대신 나와요.
+- **label의 for와 input의 id 맞추기**: `<label for="email">`과 `<input id="email">`처럼 이름을 같게 하면, 글자 "이메일"을 눌러도 입력칸이 선택돼요.
+
+---
+
+### 4. CSS 기초
+
+#### 기본 모양
+
+```css
+.about__img {      ← 누구를 꾸밀지 (선택자)
+  width: 200px;    ← 무엇을: 어떻게 (속성: 값;)
+}
+```
+
+- **점(`.`) + 이름표**: 그 이름표가 붙은 것을 꾸며요.
+- **중괄호 `{ }`** 안에 꾸밀 내용을 적어요.
+- 줄 끝의 **세미콜론(`;`)**을 꼭 붙여요.
+
+#### 선택자 응용
+
+| 쓰는 법 | 뜻 | 예시 |
+|---|---|---|
+| `.a, .b` (쉼표) | a와 b를 **똑같이** 꾸미기 | `.nav__logo, .nav__link` |
+| `.a b` (띄어쓰기) | a **안에 있는** b 태그 | `.form__group input` |
+| `.a:hover` | 마우스를 **올렸을 때만** | `.btn:hover` |
+| `.a.b` (붙여 쓰기) | a와 b 이름표가 **둘 다** 붙은 것 | `.nav__menu.active` |
+
+- 같은 선택자를 여러 번 써도 내용이 **합쳐져요.**
+- `font-family: inherit;`의 `inherit`는 "바깥의 값을 **물려받아라**"라는 뜻이에요. 입력칸과 버튼은 페이지 글꼴을 안 따라가서 이걸 넣었어요.
+
+#### ⚠️ 우리가 실제로 겪은 실수 두 가지
+
+1. **오타는 조용히 무시돼요.** `width`를 `widih`라고 쳤더니 오류 메시지도 없이 그림 크기가 그대로였어요. CSS는 모르는 단어를 만나면 그냥 건너뛰어요. **안 될 때는 철자부터** 확인하세요. VS Code가 물결 밑줄로 힌트를 주기도 해요.
+2. **설명용 글자를 같이 붙여 넣으면 그 줄이 망가져요.** `font-family: inherit;    ← 추가`처럼 화살표 메모까지 들어가서 몇 줄이 동작하지 않았어요. CSS 안에 메모를 남기고 싶으면 `/* 이렇게 */` 주석으로 써야 해요.
+
+🧪 **직접 해보기**: `.footer`의 `text-align: center;`를 지우고 저장하면 글자가 왼쪽으로 가요. `Ctrl + Z`로 되돌리세요.
+
+---
+
+### 5. CSS 변수와 다크 모드
+
+#### CSS 변수 = 색깔에 붙인 이름표
+
+색 코드를 여기저기 직접 쓰면, 색을 바꿀 때 전부 찾아서 고쳐야 해요. 그래서 한 곳에 이름을 붙여 모아 둬요.
+
+```css
+:root {                         /* 페이지 전체에서 쓸 이름표를 모아 두는 자리 */
+  --color-bg: #f3e8ff;          /* -- 두 개로 시작하면 변수 */
+  --color-text: #2d2438;
+  --color-primary: #8b5cf6;
+  --space-md: 16px;             /* 색깔뿐 아니라 간격, 폰트도 변수로 */
+}
+
+body {
+  background-color: var(--color-bg);   /* var(이름) = 이름표에 든 값 꺼내 쓰기 */
+  color: var(--color-text);
+}
+```
+
+`--color-bg` 한 줄만 바꿨더니 `body`는 건드리지도 않았는데 페이지 배경이 전부 바뀌었던 것, 그게 변수를 쓰는 이유예요.
+
+#### 다크 모드의 원리
+
+```css
+[data-theme="dark"] {        /* <html data-theme="dark">일 때만 */
+  --color-bg: #17131f;       /* 이름표의 "값"만 바꿔 끼움 */
+  --color-text: #ece6f5;
+  --color-primary: #a78bfa;
+}
+```
+
+- 나머지 CSS는 전부 `var(--color-bg)`처럼 **이름표로만** 색을 쓰고 있어요.
+- 그래서 JS가 `<html>`에 `data-theme="dark"`를 붙이기만 하면, 이름표의 값이 바뀌면서 **페이지 전체 색이 한 번에** 바뀌어요.
+- 다크 모드를 만들 때 CSS를 새로 쓴 게 아니라 **이름표 값만 한 세트 더** 만든 거예요.
+
+---
+
+### 6. 여백 padding과 margin
+
+액자에 비유하면 쉬워요.
+
+```
+  ┌──── margin (액자와 벽 사이 거리) ────┐
+  │  ┌─── 액자 테두리 (border) ───┐       │
+  │  │  padding (그림과 테두리 사이) │       │
+  │  │       [ 그림 = 내용 ]         │       │
+  │  └──────────────────────────────┘       │
+  └─────────────────────────────────────────┘
+```
+
+| 속성 | 위치 | 이 프로젝트에서 |
+|---|---|---|
+| `padding` | 상자 **안쪽** 여백 | 버튼 글자와 테두리 사이 `padding: 12px 24px` |
+| `margin` | 상자 **바깥쪽** 여백 | 제목 아래 간격 `margin-bottom` |
+| `border` | 테두리 | `border: 2px solid 보라색` (두께, 실선, 색) |
+
+- 값을 두 개 쓰면 **위아래, 좌우** 순서예요. `padding: 12px 24px` = 위아래 12, 좌우 24.
+- **`margin: 0 auto`**: 좌우 바깥 여백을 자동으로 똑같이 나눠서 상자를 **가운데**로 보내요. `max-width: 1000px`과 같이 써서 큰 모니터에서도 내용이 가운데 적당한 폭으로 보이게 했어요.
+- **`box-sizing: border-box`**: padding을 넣어도 상자 전체 크기가 커지지 않게 해요. 크기 계산이 쉬워져서 거의 모든 사이트가 맨 위에 넣어요.
+- `<p>`, `<ul>` 같은 태그는 브라우저가 **기본 여백**을 넣어요. 빈 에러 메시지 자리(`<p class="form__error">`)가 공간을 차지해서 `margin: 0`으로 없앴어요.
+
+---
+
+### 7. Flexbox와 Grid
+
+둘 다 **상자 안의 내용물을 배치하는 방법**이에요.
+
+#### Flexbox: 한 줄로 줄 세우기
+
+책장 **한 칸**에 책을 옆으로 나란히 꽂는다고 생각하면 돼요.
+
+```css
+.nav {
+  display: flex;                    /* 안에 든 것을 가로로 나란히 */
+  justify-content: space-between;   /* 첫 번째는 맨 왼쪽, 마지막은 맨 오른쪽 */
+  align-items: center;              /* 세로 방향 가운데 맞춤 */
+}
+```
+
+| 속성 | 뜻 |
+|---|---|
+| `display: flex` | 가로로 나란히 (핵심) |
+| `justify-content` | 가로 방향 정렬: `center`(가운데로 모으기), `space-between`(양 끝으로 벌리기) |
+| `align-items: center` | 세로 방향 가운데 맞춤 |
+| `gap` | 내용물 사이 간격 |
+| `flex-wrap: wrap` | 공간이 모자라면 **다음 줄로** 넘기기 |
+| `flex-direction: column` | 가로 대신 **세로**로 줄 세우기 |
+
+**이 프로젝트에서 Flexbox를 쓴 곳**: 메뉴 줄(로고 왼쪽, 메뉴 가운데, 버튼 오른쪽), 메뉴 목록, Hero 버튼 두 개, Skills 뱃지, About(그림 + 글), 문의 폼(세로 배치), 필터 버튼.
+
+**상자 안의 상자**: Flexbox는 **바로 안에 든 것만** 줄 세워요. 그래서 `<nav>`와 그 안의 `<ul>`에 각각 `display: flex`를 따로 줬어요.
+
+#### Grid: 바둑판처럼 배치하기
+
+가로와 세로를 **동시에** 칸으로 나눠요.
+
+```css
+.projects__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 300px));
+  justify-content: center;
+  gap: 24px;
+}
+```
+
+- `minmax(260px, 300px)`: 카드 한 장의 폭은 **최소 260px, 최대 300px**.
+- `repeat(auto-fit, ...)`: 화면에 **들어가는 만큼 자동으로** 칸을 만들어요.
+- 그래서 미디어 쿼리 없이도 데스크톱 3열 → 태블릿 2열 → 모바일 1열로 **알아서** 바뀌어요.
+- 최대 폭을 정하고 `justify-content: center`를 넣은 이유는, 필터로 카드가 1장만 남았을 때 화면을 꽉 채우지 않고 가운데에 보기 좋게 놓이게 하려는 거예요.
+
+#### 언제 무엇을 쓸까?
+
+| | Flexbox | Grid |
+|---|---|---|
+| 방향 | **한 방향** (가로 또는 세로) | **두 방향** (가로와 세로 동시에) |
+| 잘 맞는 곳 | 메뉴 줄, 버튼 묶음, 뱃지 목록 | 카드 목록, 사진 갤러리, 전체 페이지 틀 |
+| 생각하는 법 | "이것들을 **한 줄로** 늘어놓고 싶다" | "**바둑판 칸**을 만들고 채우고 싶다" |
+
+---
+
+### 8. 반응형과 모바일 퍼스트
+
+**반응형** = 휴대폰, 태블릿, 컴퓨터 어떤 화면에서 봐도 레이아웃이 알맞게 바뀌는 것.
+
+#### 미디어 쿼리
+
+```css
+/* 기본 스타일 = 모바일 */
+.nav__menu { display: none; }        /* 메뉴는 숨기고 햄버거 버튼으로 */
+.about__content { flex-direction: column; }   /* 그림 위, 글 아래 */
+
+/* 화면 폭이 768px 이상이면 (태블릿부터) */
+@media (min-width: 768px) {
+  .nav__menu { display: flex; }      /* 메뉴를 항상 보여 주고 */
+  .hamburger { display: none; }      /* 햄버거 버튼은 숨김 */
+  .about__content { flex-direction: row; }    /* 그림 왼쪽, 글 오른쪽 */
+}
+
+/* 1024px 이상이면 (데스크톱) */
+@media (min-width: 1024px) {
+  .hero__title { font-size: 56px; }  /* 제목을 더 크게 */
+}
+```
+
+#### 모바일 퍼스트란?
+
+- **작은 화면(모바일)을 기본**으로 먼저 만들고, 화면이 커질 때 `min-width`로 **덧붙여** 나가는 방식이에요.
+- 그래서 이 프로젝트의 CSS에는 `min-width`만 있고 `max-width` 미디어 쿼리는 없어요.
+- 모바일은 화면이 작아서 꼭 필요한 것만 넣게 되고, 휴대폰은 덧씌울 스타일을 덜 읽어도 돼서 가벼워요.
+
+🧪 **직접 해보기**: 브라우저에서 `F12` → `Ctrl + Shift + M`을 누르면 휴대폰 크기로 볼 수 있어요. 창 폭을 넓혔다 좁혔다 하면 768px을 넘는 순간 햄버거 버튼이 메뉴로 바뀌어요.
+
+---
+
+### 9. hover transition 애니메이션
+
+#### hover + transition
+
+```css
+.nav__link { transition: color 0.3s; }       /* 글자색이 0.3초 동안 부드럽게 바뀜 */
+.nav__link:hover { color: var(--color-primary); }  /* 마우스를 올리면 보라색 */
+
+.btn { transition: transform 0.3s, box-shadow 0.3s; }
+.btn:hover {
+  transform: translateY(-3px);     /* 위로 3px 살짝 떠오르기 (Y = 세로, - = 위) */
+  box-shadow: var(--shadow);       /* 그림자 */
+}
+```
+
+- **hover**: 마우스를 올려놓았을 때.
+- **transition**: 바뀔 때 스르륵 부드럽게. `0.3s`를 `2s`로 바꾸면 아주 느리게 바뀌는 걸 볼 수 있어요.
+- **box-shadow**: 카드 아래에 그림자를 넣어 떠 있는 느낌을 줘요.
+
+#### 키프레임 애니메이션
+
+계속 반복되는 움직임은 `@keyframes`로 만들어요.
+
+```css
+.spinner { animation: spin 1s linear infinite; }     /* 로딩 스피너: 1초에 한 바퀴, 무한 반복 */
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.typing-cursor::after { animation: blink 1s step-end infinite; }   /* 타이핑 커서 깜빡임 */
+@keyframes blink { 50% { opacity: 0; } }
+```
+
+> 커서가 1초 중 절반은 투명이라서, 스크린샷을 찍는 순간에 따라 커서가 찍히기도 하고 안 찍히기도 했어요. 고장이 아니에요.
+
+#### 배려: prefers-reduced-motion
+
+컴퓨터에서 "움직임 줄이기"를 켠 사람(어지럼증이 있는 사람 등)에게는 스크롤 애니메이션과 타이핑 효과를 보여 주지 않도록 했어요.
+
+---
+
+### 10. JavaScript 기초 문법
+
+#### defer
+
+```html
+<script src="js/main.js" defer></script>
+```
+
+`<head>`에 JS를 넣으면 HTML보다 먼저 실행돼서, 아직 만들어지지 않은 버튼을 찾다가 실패할 수 있어요. `defer`는 **HTML을 다 읽은 다음에** JS를 실행하게 해 줘요.
+
+#### const와 let (var는 쓰지 않기)
+
+```js
+const GITHUB_USERNAME = 'iyeon0654';   // const: 한 번 정하면 바꾸지 않는 값
+let theme = getInitialTheme();         // let: 나중에 바뀔 수 있는 값 (상태)
+```
+
+- **기본은 `const`**, 값이 바뀌어야 할 때만 `let`.
+- 옛날 방식인 `var`는 어디서든 다시 선언되고 범위가 헷갈려서 실수가 많아요. 그래서 안 써요.
+
+#### 화살표 함수
+
+```js
+// 예전 방식
+function getLanguage(repo) { return repo.language ?? '기타'; }
+
+// 화살표 함수
+const getLanguage = (repo) => repo.language ?? '기타';
+```
+
+`function` 대신 `=>`(화살표)로 짧게 쓰는 함수예요. 한 줄이면 `return`과 `{ }`도 생략할 수 있어요.
+
+#### 템플릿 리터럴
+
+```js
+const url = `https://api.github.com/users/${GITHUB_USERNAME}/repos`;
+```
+
+**백틱(`` ` ``)**으로 감싸면 문자열 중간에 `${변수}`로 값을 끼워 넣을 수 있어요. 여러 줄도 그대로 쓸 수 있어서 HTML 카드를 만들 때 썼어요.
+
+#### 구조분해 할당
+
+```js
+const { scrollY } = window;                  // window.scrollY를 꺼내서 scrollY라는 이름으로
+const { status, repos, filter } = projectsState;   // 한 번에 여러 개 꺼내기
+const createProjectCard = ({ name, description, html_url }) => `...`;  // 함수 입구에서 바로 꺼내기
+```
+
+객체(여러 값을 담은 상자)에서 **필요한 값만 이름으로 쏙쏙 꺼내는** 문법이에요. `projectsState.status`, `projectsState.repos`라고 매번 길게 안 써도 돼요.
+
+#### ?? (값이 없을 때 대신 쓸 값)
+
+```js
+description ?? '설명이 아직 없어요.'
+```
+
+왼쪽 값이 없으면(`null`이나 `undefined`) 오른쪽 값을 써요. 저장소 설명을 안 적어 두면 카드에 "설명이 아직 없어요."가 나오는 이유예요.
+
+---
+
+### 11. DOM 선택과 이벤트
+
+**DOM**은 브라우저가 HTML을 읽어서 만든 **"조작할 수 있는 페이지 모형"**이에요. JS는 이 모형을 고쳐서 화면을 바꿔요.
+
+#### 요소 찾기: querySelector
+
+```js
+const hamburger = document.querySelector('.hamburger');          // 이름표가 맞는 것 1개
+const sections = document.querySelectorAll('.section');          // 이름표가 맞는 것 전부
+const anchorLinks = document.querySelectorAll('a[href^="#"]');  // href가 #으로 시작하는 링크 전부
+```
+
+CSS 선택자와 **똑같은 방법**으로 찾아요.
+
+#### 이벤트 연결: addEventListener
+
+```js
+hamburger.addEventListener('click', () => {
+  isMenuOpen = !isMenuOpen;
+  renderMenu();
+});
+```
+
+"햄버거 버튼이 **클릭**되면, 이 함수를 실행해라."
+HTML에 `onclick="..."`을 직접 쓰지 않는 이유: HTML(구조)과 JS(동작)를 **각자 파일에 분리**해야 코드가 깔끔하고, 한 요소에 여러 동작을 연결할 수도 있어요.
+
+| 이벤트 | 언제 | 이 프로젝트에서 |
+|---|---|---|
+| `click` | 클릭할 때 | 다크 모드, 햄버거, 메뉴 링크, 맨 위로, 필터, 다시 시도 |
+| `submit` | 폼을 제출할 때 | 문의 폼 전체 검사 |
+| `input` | 입력칸에 글자를 칠 때마다 | 입력칸 하나씩 검사 |
+| `scroll` | 스크롤할 때 | 메뉴 줄 배경, 맨 위로 버튼 |
+
+#### 내용 바꾸기: textContent와 innerHTML
+
+```js
+themeToggle.textContent = '☀️';                 // 글자만 넣기
+projectsStatus.innerHTML = '<p>로딩 중...</p>';  // HTML 태그까지 넣기
+```
+
+- `textContent`: 넣은 걸 **그냥 글자**로 보여 줘요. 안전해요.
+- `innerHTML`: 넣은 걸 **HTML로 해석**해서 태그를 만들어요. 편하지만, 바깥에서 온 글(저장소 설명 등)에 태그가 섞여 있으면 위험할 수 있어서 `escapeHTML()`로 특수문자를 바꾼 다음 넣었어요.
+
+#### 클래스 조작: classList
+
+```js
+header.classList.add('scrolled');             // 이름표 붙이기
+header.classList.remove('scrolled');          // 이름표 떼기
+navMenu.classList.toggle('active', isMenuOpen);  // 조건이 참이면 붙이고, 거짓이면 떼기
+```
+
+JS는 직접 색을 칠하지 않고 **이름표만 붙였다 뗐다** 해요. 실제 모양은 CSS가 그 이름표(`.scrolled`, `.active`)를 보고 정해요. **역할 분담**이에요.
+
+#### 기본 동작 막기: preventDefault
+
+```js
+contactForm.addEventListener('submit', (event) => {
+  event.preventDefault();   // 폼을 제출하면 페이지가 새로고침되는 기본 동작을 막음
+  ...
+});
+```
+
+메뉴 링크에서도 "순간 이동"하는 기본 동작을 막고 `scrollIntoView({ behavior: 'smooth' })`로 **부드럽게** 이동시켰어요.
+
+#### 이벤트 위임
+
+`다시 시도` 버튼과 필터 버튼은 **나중에 JS가 만드는** 버튼이라 처음에는 없어요. 그래서 항상 있는 **바깥 상자**에 이벤트를 걸고, 실제로 무엇이 눌렸는지 확인해요.
+
+```js
+projectsFilters.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-btn');   // 눌린 곳에서 가장 가까운 필터 버튼
+  if (!button) return;                                    // 버튼이 아니면 무시
+  projectsState.filter = button.dataset.language;
+  renderProjects();
+});
+```
+
+---
+
+### 12. 상태와 렌더링 흐름
+
+이 미션에서 **가장 중요한 개념**이에요. React를 배울 때도 똑같이 쓰여요.
+
+```
+ 사용자 이벤트  →  상태(state) 변경  →  화면(DOM) 업데이트
+  (클릭, 입력)      (변수 값 바꾸기)     (render 함수가 화면을 다시 그림)
+```
+
+- **상태(state)**: 지금 화면이 어떤 모습이어야 하는지 기억하는 **변수**예요. 예: `theme = 'dark'`
+- **렌더링(render)**: 상태를 보고 화면을 그 모습으로 **맞추는 함수**예요.
+
+#### 예시: 다크 모드
+
+```js
+let theme = getInitialTheme();             // ① 상태
+
+const renderTheme = () => {                // ③ 상태 → 화면
+  root.setAttribute('data-theme', theme);
+  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+};
+
+themeToggle.addEventListener('click', () => {   // ② 이벤트 → 상태 변경
+  theme = theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', theme);
+  renderTheme();
+});
+```
+
+핵심은 **화면을 직접 여기저기 고치지 않는다**는 거예요. 상태만 바꾸고, 화면은 render 함수가 **상태를 보고** 그려요. 그래서 상태와 화면이 어긋날 일이 없어요.
+
+#### 이 프로젝트의 상태 → 렌더링 흐름 5가지
+
+| 이벤트 | 상태 | 렌더링 함수 | 화면 변화 |
+|---|---|---|---|
+| 🌙 버튼 클릭 | `theme` | `renderTheme()` | 전체 색, 버튼 아이콘 |
+| ☰ 버튼 클릭 | `isMenuOpen` | `renderMenu()` | 모바일 메뉴 열기/닫기, 아이콘 ☰/✕ |
+| API 호출 | `projectsState.status` | `renderProjects()` | 로딩 / 카드 / 에러 / 빈 메시지 |
+| 폼 입력 | `formErrors` | `renderFieldError()` | 에러 메시지 표시/숨김, 빨간 테두리 |
+| 필터 버튼 클릭 | `projectsState.filter` | `renderProjects()` | 보이는 카드, 선택된 버튼 |
+
+---
+
+### 13. 배열 메서드 map filter forEach
+
+**배열** = 여러 값을 순서대로 담은 목록. GitHub API는 저장소 목록을 배열로 줘요.
+
+```js
+// filter: 조건에 맞는 것만 남기기 → 다른 사람 저장소를 복사(fork)한 건 빼기
+const repos = data.filter((repo) => !repo.fork);
+
+// map: 하나하나를 다른 모양으로 바꾸기 → 저장소 데이터 1개를 카드 HTML 1개로
+projectsGrid.innerHTML = repos.map(createProjectCard).join('');
+
+// forEach: 하나씩 돌면서 일 시키기 → 섹션마다 애니메이션 이름표 붙이기
+sections.forEach((section) => {
+  section.classList.add('reveal');
+  revealObserver.observe(section);
+});
+```
+
+| 메서드 | 결과 | 비유 |
+|---|---|---|
+| `filter` | 조건에 맞는 것만 담은 **새 배열** | 체로 거르기 |
+| `map` | 하나하나 바꾼 **새 배열** (개수 같음) | 공장에서 재료를 제품으로 바꾸기 |
+| `forEach` | 결과 없음, **하나씩 일만** 시킴 | 출석 부르기 |
+
+- `join('')`: 카드 HTML 배열을 **하나의 긴 문자열**로 이어 붙여요. 그래야 `innerHTML`에 넣을 수 있어요.
+- 반복문(`for`)으로도 할 수 있지만, 이 메서드들을 쓰면 **"무엇을 하려는지"**가 이름에 드러나서 읽기 쉬워요.
+
+---
+
+### 14. 비동기 처리와 GitHub API
+
+#### 비동기란?
+
+GitHub 서버에 저장소 목록을 달라고 하면 대답이 오기까지 **시간이 걸려요.** 그동안 페이지가 멈추면 안 되니까, 요청을 보내 놓고 **다른 일을 하다가** 대답이 오면 이어서 처리해요. 카페에서 주문하고 **진동벨**을 받아 자리에 가 있는 것과 같아요.
+
+#### fetch + async/await + try/catch
+
+```js
+const fetchProjects = async () => {          // async: 이 함수 안에서 기다릴 일이 있어요
+  projectsState.status = 'loading';          // ① 로딩 상태
+  renderProjects();
+
+  try {                                      // 일단 시도해 보고
+    const response = await fetch(url);       // await: 대답이 올 때까지 기다림 (진동벨)
+    if (response.status === 403) throw new Error('RATE_LIMIT');
+    if (!response.ok) throw new Error(`HTTP_${response.status}`);
+
+    const data = await response.json();      // 받은 내용을 JS가 쓸 수 있는 모양으로
+    const repos = data.filter((repo) => !repo.fork);
+    projectsState.repos = repos;
+    projectsState.status = repos.length > 0 ? 'success' : 'empty';   // ② 성공 또는 빈 상태
+  } catch (error) {                          // 중간에 문제가 생기면 여기로
+    projectsState.status = 'error';          // ③ 에러 상태
+  }
+
+  renderProjects();                          // 바뀐 상태로 화면 다시 그리기
+};
+```
+
+| 문법 | 뜻 |
+|---|---|
+| `fetch(주소)` | 그 주소에 데이터를 달라고 요청 |
+| `async` | 이 함수 안에서 `await`를 쓰겠다는 표시 |
+| `await` | 대답이 올 때까지 기다렸다가 다음 줄로 |
+| `try { } catch { }` | 시도해 보고, 실패하면 catch에서 처리 (프로그램이 멈추지 않게) |
+| `throw new Error()` | 일부러 실패를 일으켜 catch로 보내기 |
+
+#### 4가지 상태별 화면
+
+| 상태 | 화면 |
+|---|---|
+| `loading` | 빙글빙글 스피너 + "로딩 중..." |
+| `success` | 저장소 카드 목록 + 필터 버튼 |
+| `empty` | "표시할 프로젝트가 없습니다." |
+| `error` | "프로젝트를 불러올 수 없습니다." + 다시 시도 버튼 |
+
+#### 레이트 리밋 (요청 한도)
+
+로그인 없이 GitHub API를 쓰면 **한 시간에 60번**까지만 요청할 수 있어요. 넘으면 서버가 **403**이라는 응답을 줘서, 그때는 "요청 한도 초과"라는 안내를 덧붙였어요. 그래서 짧은 시간에 새로고침을 너무 많이 하면 안 돼요.
+
+---
+
+### 15. 그 밖의 기능들
+
+#### localStorage: 브라우저에 메모 남기기
+
+```js
+localStorage.setItem('theme', 'dark');      // 저장
+localStorage.getItem('theme');              // 꺼내기 → 'dark'
+```
+
+새로고침하거나 브라우저를 껐다 켜도 남아 있어요. 다크 모드 설정이 유지되는 이유예요.
+**사이트 주소마다 따로** 저장돼서, Live Server(`127.0.0.1`)와 배포 사이트(`github.io`)의 다크 모드 설정은 서로 달라요.
+
+#### 시스템 다크 모드 감지 (보너스)
+
+```js
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+```
+
+저장된 설정이 없는 첫 방문이면, 컴퓨터가 다크 모드인지 보고 그대로 따라가요.
+
+#### Intersection Observer: 스크롤 애니메이션
+
+```js
+const revealObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;          // 아직 화면에 안 보이면 패스
+    target.classList.add('visible');      // 보이면 나타나기
+    observer.unobserve(target);           // 한 번 나타났으면 더는 안 지켜봄
+  });
+}, { threshold: 0.2 });                   // 20% 이상 보이면
+```
+
+섹션을 **지켜보다가** 화면에 20% 이상 들어오면 `.visible` 이름표를 붙여요. CSS는 `.reveal`(투명 + 아래로 40px)에서 `.visible`(선명 + 제자리)로 스르륵 바꿔요.
+> 그래서 "전체 페이지 캡처"를 할 때 먼저 끝까지 스크롤하지 않으면 아래 섹션이 투명하게 찍혔어요.
+
+#### 스크롤 이벤트와 기준값
+
+```js
+const handleScroll = () => {
+  const { scrollY } = window;              // 지금 몇 px 내려왔는지
+  if (scrollY >= 60) header.classList.add('scrolled');    // 60px 이상: 메뉴 줄 배경
+  else header.classList.remove('scrolled');
+  scrollTopBtn.classList.toggle('show', scrollY >= 300);  // 300px 이상: 맨 위로 버튼
+};
+```
+
+#### 타이핑 효과 (보너스)
+
+```js
+const chars = Array.from(heroDesc.textContent.trim());   // 문장을 글자 하나하나로
+let index = 0;                                           // 상태: 보여 준 글자 수
+
+const typeNext = () => {
+  index += 1;
+  heroDesc.textContent = chars.slice(0, index).join(''); // 앞에서부터 index개만 보여 주기
+  if (index < chars.length) setTimeout(typeNext, 80);    // 80ms 뒤에 다음 글자
+};
+```
+
+`setTimeout(함수, 시간)`은 "**이 시간 뒤에** 이 함수를 실행해라"예요. 자기 자신을 계속 예약하면서 한 글자씩 늘려 가요. 이것도 "글자 수 상태 → 화면" 흐름이에요.
+
+#### 언어별 필터 (보너스)
+
+```js
+const languages = ['전체', ...new Set(repos.map(getLanguage))];
+```
+
+- `repos.map(getLanguage)`: 저장소마다 언어만 뽑기 → `['HTML', 'Python', 'HTML', '기타']`
+- `new Set(...)`: **중복 제거** → `HTML, Python, 기타`
+- `...`(펼치기): Set을 배열 안에 풀어 넣기 → `['전체', 'HTML', 'Python', '기타']`
+
+필터 버튼은 이렇게 **내 저장소 언어를 보고 자동으로** 만들어져요. GitHub가 저장소의 대표 언어를 바꾸면(예: HTML → CSS) 버튼도 알아서 바뀌어요.
+
+---
+
+### 16. Git과 GitHub
+
+| | Git | GitHub |
+|---|---|---|
+| 정체 | 내 컴퓨터의 **기록 프로그램** | 인터넷의 **저장소 보관소** |
+| 비유 | 게임의 세이브 기능 | 세이브 파일을 올려 두는 클라우드 |
+
+#### 자주 쓴 명령어
+
+| 명령어 | 뜻 |
+|---|---|
+| `git clone 주소 "폴더이름"` | GitHub 저장소를 내 컴퓨터로 **복제** (컴퓨터를 바꿨을 때) |
+| `git status` | 지금 무엇이 바뀌었는지 확인 |
+| `git add .` | 바뀐 파일 **전부**를 저장할 목록에 담기 (`.` = 전부) |
+| `git commit -m "메모"` | 담은 것을 **세이브**하고 메모 붙이기 |
+| `git push` | 세이브한 것을 **GitHub에 올리기** (처음 한 번은 `-u origin main`) |
+| `git log --oneline` | 지금까지의 세이브 목록 |
+| `git remote -v` | 이 폴더가 어느 GitHub 저장소와 연결돼 있는지 |
+| `git commit --allow-empty -m "..."` | 파일 변화 없이 빈 커밋 (배포를 다시 시작시킬 때 썼음) |
+
+#### 작업 흐름
+
+```
+코드 수정 → 저장(Ctrl+S) → 브라우저로 확인 → git add . → git commit -m "..." → git push
+```
+
+한 단계가 끝날 때마다 커밋해 두면, 문제가 생겨도 그 시점으로 돌아갈 수 있고 컴퓨터가 초기화돼도 GitHub에 남아 있어요. 실제로 컴퓨터가 바뀌어도 `git clone` 한 번으로 다시 가져올 수 있었어요.
+
+#### 처음 한 번 하는 설정
+
+```bash
+git config --global user.name "iyeon0654"
+git config --global user.email "351357684+iyeon0654@users.noreply.github.com"
+```
+
+- 커밋마다 "누가 했는지"가 기록돼요. 그래서 이름과 이메일을 등록해야 해요.
+- 실제 이메일이 공개되지 않도록 GitHub가 주는 **가상 이메일(noreply)**을 썼어요. GitHub **Settings → Emails → Keep my email addresses private**에서 확인할 수 있어요.
+- 새 컴퓨터에서 처음 `git push`를 하면 GitHub 로그인 창이 떠요. 크롬에 로그인돼 있으면 **Authorize**만 누르면 되고, 한 번 하면 기억해요.
+
+---
+
+### 17. GitHub Pages 배포
+
+**배포** = 내 컴퓨터에만 있던 사이트를 **누구나 주소로 들어올 수 있게** 인터넷에 올리는 것.
+
+#### 처음 켜는 법
+
+저장소 **Settings → Pages → Branch: `main`, 폴더: `/ (root)` → Save**.
+그다음부터는 `git push`할 때마다 **Actions** 탭에서 `pages build and deployment`가 자동으로 실행되고, 1~2분 뒤 사이트에 반영돼요.
+
+#### Actions 탭 읽는 법
+
+| 표시 | 뜻 |
+|---|---|
+| 🟡 In progress | 배포 중 |
+| 🟤 Queued | 줄 서서 기다리는 중 (아직 시작 안 함) |
+| ✅ | 배포 성공 |
+| ❌ | 실패 → 클릭해서 빨간 X가 붙은 단계의 빨간 글씨 확인 |
+
+#### 우리가 겪은 배포 문제와 해결
+
+1. 배포 하나(#6)가 **대기열에 멈춰서** 10분 넘게 진행이 안 됐어요.
+2. 새로 push한 배포(#7)는 `Deployment request failed ... due to in progress deployment`(**이전 배포가 진행 중이라 새 배포를 못 함**) 오류로 실패했어요. 멈춘 #6이 길을 막고 있었던 거예요.
+3. 멈춘 작업은 취소도 안 됐어요. (`Cannot cancel a workflow run that is not in progress`)
+4. **해결**: Settings → Pages에서 Branch를 **`None`으로 바꿔 Save → 다시 `main`으로 Save**. 그랬더니 새 배포(#8)가 바로 실행돼서 37초 만에 성공했어요.
+
+> 같은 일이 생기면: ① GitHub 상태 페이지(`githubstatus.com`)에서 Actions, Pages가 정상인지 확인 → ② 정상인데 계속 멈춰 있으면 Pages 설정을 껐다 켜기. 껐다 켜는 동안 사이트가 잠깐 안 열릴 수 있어요.
+
+#### 배포했는데 예전 화면이 보일 때
+
+- **push를 했는지** 먼저 확인하세요. `github.io` 주소는 **GitHub에 올라간 코드**를 보여 줘요. 커밋만 하고 push를 안 하면 예전 버전이 나와요.
+- 브라우저가 예전 파일을 기억하고 있을 수 있어요. **`Ctrl + Shift + R`**(강력 새로고침)을 누르거나 **시크릿 창**(`Ctrl + Shift + N`)으로 열어 보세요.
+- 반면 **Live Server**(`127.0.0.1:5500`)는 내 컴퓨터 파일을 바로 보여 줘서 push 전에도 바로 바뀌어요.
+
+---
+
+### 18. 개발 환경과 자주 겪은 문제
+
+#### 개발 환경
+
+- **VS Code**: 코드를 쓰는 프로그램. 가운데가 **편집기**, 아래가 **터미널**이에요.
+- **Live Server** (Ritwick Dey): HTML을 브라우저에 띄우고, 저장할 때마다 자동으로 새로고침해 줘요. 오른쪽 아래 **Go Live**로 실행해요.
+- **터미널 (bash)**: `git`, `cd` 같은 **명령어를 실행**하는 곳. 코드를 적는 곳이 아니에요.
+
+#### 문제 해결 모음
+
+| 겪은 문제 | 원인 | 해결 |
+|---|---|---|
+| `bash git --version` → `cannot execute binary file` | 문서의 코드 상자 위 `bash`는 "bash 코드예요"라는 **표시**인데 명령어로 같이 쳤음 | `bash`를 빼고 `git --version`만 입력 |
+| CSS를 쳤더니 `syntax error near unexpected token` | CSS를 **터미널**에 입력함 | CSS는 **편집기에서 `style.css` 파일 안에** 적고 `Ctrl + S` |
+| CSS를 고쳤는데 화면이 그대로 | `width`를 `widih`로 **오타** | 철자 확인. CSS는 틀린 단어를 조용히 무시함 |
+| 몇 줄이 동작하지 않음 | 설명용 `← 추가` 글자까지 붙여 넣음 | 메모는 `/* 주석 */`으로 |
+| 터미널에서 `Ctrl + V`가 안 됨 | 터미널은 붙여넣기 키가 다름 | **`Ctrl + Shift + V`** (복사는 `Ctrl + Shift + C`) |
+| `git add .` 후 `LF will be replaced by CRLF` 경고 | 줄바꿈 표시 방식이 운영체제마다 다름 (맥·리눅스 LF, 윈도우 CRLF) | **오류가 아니라 경고.** 그대로 진행 |
+| `fatal: User cancelled dialog.`, 터미널이 멈춘 듯함 | push할 때 뜬 GitHub 로그인 창이 취소됨 | `Esc`로 Username 칸을 닫고 다시 push → 뜨는 창에서 **허용** → 크롬에서 **Authorize** |
+| `cd -mission1-1` → `invalid option` | 이름이 `-`로 시작하면 명령어 옵션으로 오해함 | `cd ./-mission1-1`처럼 앞에 `./` 붙이기 |
+| 폴더 이름에 띄어쓰기 | 띄어쓰기를 단어 구분으로 읽음 | `"본과정 미션 1-1"`처럼 **큰따옴표**로 감싸기 (또는 Tab 자동완성) |
+| GitHub 저장소 이름이 `-mission1-1`이 됨 | 저장소 이름에 한글·띄어쓰기를 쓰면 `-`로 바뀜 | 저장소 이름은 **영어**로. 내 컴퓨터 폴더 이름은 clone할 때 따로 정할 수 있음 |
+| 전체 페이지 캡처에서 아래 섹션이 비어 보임 | 스크롤해야 나타나는 애니메이션 | **맨 아래까지 스크롤 → ↑로 맨 위 → 캡처** |
+| 캡처 중간에 메뉴 줄이 끼어 있음 | 메뉴 줄이 스크롤을 따라오는 `sticky` | 맨 위로 돌아온 다음 캡처 |
+| 데스크톱으로 찍었는데 모바일 화면이 찍힘 | 휴대폰 모드(`Ctrl + Shift + M`)가 켜져 있었음 | 한 번 더 눌러 끄고 찍기 |
+| 캡처에 타이핑 커서가 안 찍힘 | 커서가 깜빡여서 사라진 순간에 찍힘 | 고장 아님. 다시 찍으면 반반 확률 |
+| Projects 필터에 `CSS`가 새로 생김 | GitHub가 저장소 대표 언어를 다시 정함 | 정상 동작. 필터는 자동으로 만들어짐 |
+
+#### Docker 설치 문제 (같은 날 겪은 일)
+
+컴퓨터 초기화 후 Docker Desktop을 설치했더니 `Enable-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform`을 실행하라는 안내가 나왔어요. Docker는 **WSL2(윈도우 안의 리눅스)**가 필요해서 윈도우 기능을 켜야 해요.
+
+1. **PowerShell을 관리자 권한으로** 실행
+2. 아래 두 줄 실행 후 **재시작**
+   ```powershell
+   Enable-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform -All
+   Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux -All
+   ```
+3. `wsl --update` 실행 후 Docker 다시 실행
+4. 그래도 안 되면 작업 관리자 → 성능 → CPU에서 **가상화: 사용**인지 확인 (아니면 BIOS에서 켜기)
+
+---
+
+### 19. 과제 목표 설명 연습
+
+미션의 "과제 목표"는 **스스로 설명할 수 있어야** 하는 내용이에요. 아래 질문에 먼저 소리 내어 답해 보고, 그다음 예시 답과 비교해 보세요.
+
+<details>
+<summary><b>Q1. 시맨틱 태그를 왜 쓰고, 어떤 기준으로 구조를 설계했나요?</b></summary>
+
+시맨틱 태그는 이름만 봐도 역할을 알 수 있는 태그예요. 코드를 읽는 사람이 구조를 바로 이해할 수 있고, 스크린리더와 검색엔진도 어디가 메뉴고 어디가 본문인지 알 수 있어요.
+
+구조는 방문자가 위에서 아래로 읽는 순서대로 "인사(Hero) → 소개(About) → 실력(Skills) → 결과물(Projects) → 연락(Contact)"으로 짰어요. 주제가 바뀔 때마다 `<section>`으로 나눴고, 메뉴는 `<header>`와 `<nav>`, 본문 전체는 `<main>`, 바닥글은 `<footer>`로 감쌌어요. 프로젝트 카드는 하나만 떼어 놔도 의미가 있어서 `<article>`을 썼어요.
+
+📍 내 코드: `index.html` 전체
+</details>
+
+<details>
+<summary><b>Q2. Flexbox와 Grid의 차이, 언제 무엇을 쓰나요?</b></summary>
+
+Flexbox는 내용물을 **한 방향**(가로 또는 세로)으로 줄 세울 때 써요. 그래서 로고·메뉴·버튼이 한 줄로 놓이는 메뉴 줄, 버튼 두 개, 뱃지 목록에 썼어요.
+
+Grid는 **가로와 세로를 동시에** 칸으로 나눌 때 써요. 프로젝트 카드처럼 여러 줄, 여러 칸으로 배치해야 하는 곳에 썼어요. `repeat(auto-fit, minmax(260px, 300px))`로 화면 폭에 따라 3열, 2열, 1열이 자동으로 바뀌게 했어요.
+
+📍 내 코드: `style.css`의 `.nav`, `.skills__list` (Flexbox), `.projects__grid` (Grid)
+</details>
+
+<details>
+<summary><b>Q3. querySelector로 DOM을 선택하고 addEventListener로 이벤트를 연결하는 흐름은?</b></summary>
+
+먼저 `document.querySelector('.hamburger')`처럼 CSS 선택자로 조작할 요소를 찾아서 변수에 담아요. 그다음 `hamburger.addEventListener('click', 함수)`로 "이 요소가 클릭되면 이 함수를 실행해라"라고 연결해요. 함수 안에서는 상태를 바꾸고, 화면을 다시 그리는 함수를 불러요.
+
+HTML에 `onclick`을 쓰지 않은 이유는 구조(HTML)와 동작(JS)을 분리하기 위해서예요.
+
+📍 내 코드: `main.js`의 1번(요소 선택), 3번(햄버거 메뉴)
+</details>
+
+<details>
+<summary><b>Q4. 화살표 함수, 구조분해 할당, map과 filter는 왜 필요하고 어떻게 썼나요?</b></summary>
+
+- **화살표 함수**: 함수를 짧게 쓸 수 있어서 이벤트나 배열 메서드 안에 넣기 편해요. 예: `(repo) => !repo.fork`
+- **구조분해 할당**: 객체에서 필요한 값만 이름으로 꺼내요. `const { status, repos } = projectsState`처럼 쓰면 매번 `projectsState.`를 안 붙여도 돼요.
+- **filter**: 저장소 목록에서 fork한 것을 빼거나, 선택한 언어의 저장소만 남길 때 썼어요.
+- **map**: 저장소 데이터 하나하나를 카드 HTML로 바꿀 때 썼어요.
+
+이런 문법을 쓰면 코드가 짧아지고, `filter`처럼 이름에 "무엇을 하려는지"가 드러나서 읽기 쉬워요.
+
+📍 내 코드: `main.js`의 7번(Projects)
+</details>
+
+<details>
+<summary><b>Q5. fetch와 async/await로 데이터를 가져오고, 상태를 화면에 어떻게 표현했나요?</b></summary>
+
+`fetch`로 GitHub API에 저장소 목록을 요청해요. 대답이 오기까지 시간이 걸리니까 `async` 함수 안에서 `await`로 기다려요. 문제가 생겨도 페이지가 멈추지 않게 `try/catch`로 감쌌어요.
+
+요청을 시작할 때 상태를 `loading`으로 바꿔서 스피너를 보여 주고, 성공하면 `success`(카드 목록), 저장소가 없으면 `empty`("표시할 프로젝트가 없습니다"), 실패하면 `error`("프로젝트를 불러올 수 없습니다" + 다시 시도 버튼)로 바꿔요. 화면은 `renderProjects()`가 이 상태를 보고 그려요. 요청 한도를 넘어서 403이 오면 그 안내도 덧붙였어요.
+
+📍 내 코드: `main.js`의 `fetchProjects`, `renderProjects`
+</details>
+
+<details>
+<summary><b>Q6. 하나의 기능에서 이벤트 → 상태 변경 → DOM 업데이트가 어떻게 연결되나요?</b></summary>
+
+다크 모드로 설명하면, 사용자가 🌙 버튼을 **클릭(이벤트)**하면 `theme` 변수를 `'dark'`로 **바꾸고(상태 변경)** 로컬스토리지에 저장해요. 그다음 `renderTheme()`가 `theme` 값을 보고 `<html>`에 `data-theme="dark"`를 붙이고 버튼 아이콘을 ☀️로 바꿔요(**DOM 업데이트**). 그러면 CSS 변수 값이 다크 모드용으로 바뀌면서 전체 색이 바뀌어요.
+
+중요한 건 화면을 직접 여기저기 고치지 않고, **상태만 바꾸면 render 함수가 상태에 맞게 화면을 그린다**는 거예요. 이게 React의 상태-렌더링 흐름의 기초예요.
+
+📍 내 코드: `main.js`의 2번(다크 모드)
+</details>
