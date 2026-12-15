@@ -778,6 +778,10 @@ HTML은 `< >` 꺾쇠로 감싼 **태그**로 이루어져 있어요. 대부분 *
 | **메뉴 포커스 이동** | ☰을 열면 첫 메뉴로, Esc로 닫으면 ☰ 버튼으로 커서가 돌아와요. | `app.js` 3번 `openMenu()`, `closeMenu()` |
 | **섹션 포커스 이동** | 메뉴를 눌러 이동하면 그 섹션부터 이어서 읽거나 Tab할 수 있어요. | `app.js` 4번 |
 
+**모바일 메뉴를 닫는 방법은 4가지**예요. ✕ 버튼 누르기, **Esc** 키, 메뉴 **바깥 아무 곳이나 클릭**, 메뉴 항목 클릭. 바깥 클릭은 `handleOutsideClick()`이 "누른 곳이 메뉴 줄(`.nav`) 안이 아니면 닫기"로 처리해요.
+
+**`tabindex="-1"`은 뭐예요?** `<main>`이나 `<section>`은 원래 버튼처럼 포커스를 받을 수 없는 태그예요. 그래서 `tabindex="-1"`을 붙여서 "**Tab으로는 안 멈추지만, JS가 포커스를 줄 수는 있는**" 상태로 만들었어요. 본문 바로가기나 메뉴로 이동할 때 이 덕분에 포커스가 본문·섹션으로 옮겨가요. 커다란 섹션 전체에 포커스 테두리가 생기면 보기 안 좋아서 CSS에서 `[tabindex="-1"]:focus { outline: none; }`으로 테두리만 없앴어요.
+
 > 🧪 **직접 해보기**: 사이트를 열고 마우스를 놓은 채로 **Tab 키만** 계속 눌러 보세요. 보라색 테두리가 버튼과 링크를 차례로 따라가요.
 
 #### 화면엔 안 보이는 안내: aria 속성
@@ -880,9 +884,21 @@ body {
 | 색상 | `--color-...` | `--color-bg`, `--color-primary` | **값이 바뀜** |
 | 폰트 | `--font-...` | `--font-base`, `--font-size-base` | 그대로 |
 | 간격 | `--space-...` | `xs`(8) < `sm`(12) < `md`(16) < `lg`(40) < `xl`(80) | 그대로 |
+| 레이아웃 | `--container-width`, `--header-height` | 내용 최대 폭 `1000px`, 메뉴 줄 높이 `64px` | 그대로 |
+| 모양 | `--radius`, `--radius-pill` | 둥근 모서리 `8px`, 알약 모양 `999px` | 그대로 |
 | 부품 전용 | `--btn-...`, `--card-...` | `--btn-padding`, `--card-radius` | 그대로 |
 
 간격은 옷 사이즈처럼 **xs, sm, md, lg, xl** 순서로 이름을 붙여서 숫자를 외우지 않아도 돼요. "조금만 띄우기는 sm, 섹션 사이는 xl" 이런 식이에요.
+
+`--container-width`는 메뉴 줄과 모든 섹션이 함께 쓰는 **최대 폭**이에요. 1920px 이상 대형 모니터에서는 이 변수 값만 `1200px`로 바꿔서, 메뉴와 섹션 폭이 **한 번에 같이** 넓어져요.
+
+```css
+@media (min-width: 1920px) {
+  :root {
+    --container-width: 1200px;   /* 값 하나만 바꾸면 이 변수를 쓰는 곳이 전부 바뀜 */
+  }
+}
+```
 
 ### 6. 여백 padding과 margin
 
@@ -1480,6 +1496,22 @@ const fetchProjects = async () => {          // async: 이 함수 안에서 기�
 | 서버 문제 | 응답 코드 500번대 |
 
 `AbortController`는 요청에 달아 두는 **취소 버튼**이에요. `setTimeout`으로 8초 타이머를 걸어 두고, 시간이 다 되면 취소 버튼을 눌러서 하염없이 기다리지 않게 해요.
+
+```js
+const fetchWithTimeout = async (url, timeout) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);  // 8초 뒤에 취소 버튼 누르기 예약
+
+  try {
+    return await fetch(url, { signal: controller.signal });     // 요청에 취소 버튼 달기
+  } finally {
+    clearTimeout(timer);   // 응답이 왔든 실패했든 예약해 둔 타이머는 꼭 지우기
+  }
+};
+```
+
+- `try { } finally { }`의 **finally**는 성공하든 실패하든 **마지막에 반드시 실행**되는 부분이에요.
+- 응답이 2초 만에 왔는데 타이머를 안 지우면, 6초 뒤에 이미 끝난 요청을 쓸데없이 취소하려고 해요. 그래서 `clearTimeout`으로 **예약을 취소**해요. 알람을 맞춰 놨다가 먼저 일어나면 알람을 끄는 것과 같아요.
 
 ---
 
