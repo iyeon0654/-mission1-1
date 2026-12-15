@@ -1,6 +1,18 @@
 /* =========================================================
    이아연 포트폴리오 - app.js
    핵심 흐름: 사용자 이벤트 → 상태(state) 변경 → 화면(DOM) 업데이트
+
+   [상태 목록] 기능마다 상태를 따로 두고, 각 상태는 자기 render 함수로만 화면에 반영함
+   ┌─────────────────┬──────────────────────────────────────┬──────────────────────┐
+   │ 상태            │ 책임 (무엇을 기억하나)                │ 화면을 그리는 함수    │
+   ├─────────────────┼──────────────────────────────────────┼──────────────────────┤
+   │ theme           │ 라이트 / 다크 테마                    │ renderTheme()        │
+   │ isMenuOpen      │ 모바일 메뉴가 열려 있는지             │ renderMenu()         │
+   │ projectsState   │ API 상태, 저장소 목록, 에러, 필터     │ renderProjects()     │
+   │ formErrors      │ 입력칸별 에러 문구                    │ renderFieldError()   │
+   │ isFormSent      │ 폼 제출에 성공했는지                  │ renderFormSuccess()  │
+   └─────────────────┴──────────────────────────────────────┴──────────────────────┘
+   → 상태를 기능별로 나눠 두면, 한 기능을 고쳐도 다른 기능의 상태와 화면에 영향을 주지 않음
    ========================================================= */
 
 // ---------------------------------------------------------
@@ -11,6 +23,13 @@ const NAV_SCROLL_THRESHOLD = 60;   // 이 값(px) 이상 스크롤하면 네비�
 const SCROLL_TOP_THRESHOLD = 300;  // 이 값(px) 이상 스크롤하면 '맨 위로' 버튼 표시
 const REVEAL_THRESHOLD = 0.2;      // 섹션이 20% 보이면 나타나는 애니메이션 실행
 const THEME_STORAGE_KEY = 'theme'; // 로컬스토리지에 다크 모드 설정을 저장할 이름
+const FETCH_TIMEOUT = 8000;        // GitHub API 응답을 기다리는 최대 시간 (8초)
+const DEBUG = false;               // true로 바꾸면 상태가 바뀔 때마다 콘솔에 기록됨
+
+// 상태 변경 추적용 로그: 어떤 동작(action)으로 상태가 어떻게 바뀌었는지 남김
+const logState = (action, state) => {
+  if (DEBUG) console.log(`[state] ${action}`, state);
+};
 
 // ---------------------------------------------------------
 // 1. 자주 쓰는 요소 선택 (querySelector / querySelectorAll)
@@ -20,6 +39,7 @@ const header = document.querySelector('.header');
 const themeToggle = document.querySelector('.theme-toggle');
 const hamburger = document.querySelector('.hamburger');
 const navMenu = document.querySelector('.nav__menu');
+const firstMenuLink = document.querySelector('.nav__link');
 const anchorLinks = document.querySelectorAll('a[href^="#"]'); // #으로 시작하는 링크 전부
 const scrollTopBtn = document.querySelector('.scroll-top');
 const sections = document.querySelectorAll('.section');
@@ -32,16 +52,19 @@ const formSuccess = document.querySelector('.form__success');
 
 /* =========================================================
    2. 다크 모드
-   클릭 → theme 상태 변경 → <html data-theme="..."> + 버튼 아이콘 업데이트
-   ========================================================= */
+   클릭 → theme 상태 변경 → <html>에 .dark 클래스 토글 + data-theme 기록 + 버튼 아이콘 업데이트
 
-// 처음 테마 정하기: 저장된 값 → 없으면 컴퓨터(시스템) 설정 따라가기
+   처음 테마를 정하는 우선순위
+   ① 사용자가 직접 고른 값 (로컬스토리지에 저장된 값)
+   ② 컴퓨터(시스템)의 다크 모드 설정 (prefers-color-scheme)
+   ③ 둘 다 없으면 라이트 모드
+   ========================================================= */
+const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
 const getInitialTheme = () => {
   const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-  if (savedTheme) return savedTheme;
-
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  return prefersDark ? 'dark' : 'light';
+  if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme; // ①
+  return systemDarkQuery.matches ? 'dark' : 'light';                     // ② ③
 };
 
 let theme = getInitialTheme(); // 상태
@@ -62,7 +85,17 @@ const renderTheme = () => {
 // 이벤트 → 상태 변경 → 저장 → 화면
 themeToggle.addEventListener('click', () => {
   theme = theme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem(THEME_STORAGE_KEY, theme); // 새로고침해도 유지되도록 저장
+  localStorage.setItem(THEME_STORAGE_KEY, theme); // 직접 고른 값으로 저장 → 새로고침해도 유지
+  logState('theme/toggle', { theme });
+  renderTheme();
+});
+
+// 시스템 다크 모드 설정이 바뀌면 실시간으로 따라감
+// (단, 사용자가 버튼으로 직접 고른 적이 있으면 그 선택이 우선이라 따라가지 않음)
+systemDarkQuery.addEventListener('change', (event) => {
+  if (localStorage.getItem(THEME_STORAGE_KEY)) return;
+  theme = event.matches ? 'dark' : 'light';
+  logState('theme/system-change', { theme });
   renderTheme();
 });
 
@@ -70,9 +103,13 @@ renderTheme();
 
 /* =========================================================
    3. 햄버거 메뉴 (모바일)
-   ※ 이벤트는 모두 addEventListener로 연결하고, 파일이 처음 실행될 때 한 번만 등록함
-     (화면을 다시 그릴 때마다 등록하지 않음 → 같은 클릭에 함수가 여러 번 실행되는 중복 등록 방지)
    클릭 → isMenuOpen 상태 변경 → .active 클래스 토글
+
+   ※ 이벤트 등록 원칙
+   - 항상 필요한 이벤트는 파일이 처음 실행될 때 한 번만 등록함
+     (화면을 다시 그릴 때마다 등록하지 않음 → 같은 클릭에 함수가 여러 번 실행되는 중복 등록 방지)
+   - 메뉴가 열려 있을 때만 필요한 이벤트(Esc 키, 바깥 클릭)는
+     열 때 addEventListener로 등록하고, 닫을 때 removeEventListener로 해제함
    ========================================================= */
 let isMenuOpen = false; // 상태
 
@@ -83,9 +120,44 @@ const renderMenu = () => {
   hamburger.setAttribute('aria-label', isMenuOpen ? '메뉴 닫기' : '메뉴 열기');
 };
 
-hamburger.addEventListener('click', () => {
-  isMenuOpen = !isMenuOpen;
+// 메뉴가 열려 있는 동안 Esc 키를 누르면 닫기 (닫은 뒤 포커스를 햄버거 버튼으로 돌려줌)
+const handleMenuKeydown = (event) => {
+  if (event.key === 'Escape') closeMenu({ returnFocus: true });
+};
+
+// 메뉴가 열려 있는 동안 메뉴 바깥을 클릭하면 닫기
+const handleOutsideClick = (event) => {
+  if (!event.target.closest('.nav')) closeMenu();
+};
+
+const openMenu = () => {
+  isMenuOpen = true;
+  logState('menu/open', { isMenuOpen });
   renderMenu();
+
+  document.addEventListener('keydown', handleMenuKeydown);   // 열 때 등록
+  document.addEventListener('click', handleOutsideClick);
+  firstMenuLink.focus(); // 키보드 사용자가 바로 메뉴를 고를 수 있게 첫 링크로 포커스 이동
+};
+
+const closeMenu = ({ returnFocus = false } = {}) => {
+  if (!isMenuOpen) return;
+
+  isMenuOpen = false;
+  logState('menu/close', { isMenuOpen });
+  renderMenu();
+
+  document.removeEventListener('keydown', handleMenuKeydown); // 닫을 때 해제
+  document.removeEventListener('click', handleOutsideClick);
+  if (returnFocus) hamburger.focus();
+};
+
+hamburger.addEventListener('click', () => {
+  if (isMenuOpen) {
+    closeMenu({ returnFocus: true });
+  } else {
+    openMenu();
+  }
 });
 
 /* =========================================================
@@ -100,9 +172,12 @@ anchorLinks.forEach((link) => {
     event.preventDefault();
     target.scrollIntoView({ behavior: 'smooth' });
 
+    // 키보드·스크린리더 사용자도 이동한 위치부터 읽을 수 있도록 포커스도 함께 옮김
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+
     // 모바일에서 메뉴를 눌렀으면 메뉴 닫기
-    isMenuOpen = false;
-    renderMenu();
+    closeMenu();
   });
 });
 
@@ -157,9 +232,35 @@ sections.forEach((section) => {
    ========================================================= */
 const projectsState = {
   status: 'loading', // 'loading' | 'success' | 'empty' | 'error'
-  repos: [],
-  errorMessage: '',
-  filter: '전체', // 보너스: 지금 선택된 언어 필터
+  repos: [],         // 화면에 보여 줄 저장소 목록 (fork 제외)
+  errorDetail: '',   // 에러일 때 원인과 해결 방법 안내
+  filter: '전체',    // 보너스: 지금 선택된 언어 필터
+};
+
+// 에러 종류별 안내 문구 (첫 줄 "프로젝트를 불러올 수 없습니다."는 공통, 아래 문구는 두 번째 줄)
+const ERROR_MESSAGES = {
+  RATE_LIMIT: (resetTime) =>
+    `GitHub 요청 한도(시간당 60회)를 넘었어요. ${resetTime ? `${resetTime} 이후에` : '잠시 후'} 다시 시도해 주세요.`,
+  TIMEOUT: () => '응답이 너무 늦어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',
+  NETWORK: () => '인터넷에 연결되어 있지 않거나 연결이 불안정해요. 연결을 확인한 뒤 다시 시도해 주세요.',
+  NOT_FOUND: () => 'GitHub 사용자 정보를 찾을 수 없어요.',
+  SERVER: () => 'GitHub 서버에 일시적인 문제가 있어요. 잠시 후 다시 시도해 주세요.',
+  UNKNOWN: () => '알 수 없는 문제가 생겼어요. 잠시 후 다시 시도해 주세요.',
+};
+
+// 실패 원인(type)을 담은 에러 만들기
+const createFetchError = (type, resetTime = '') => Object.assign(new Error(type), { type, resetTime });
+
+// 정해진 시간 안에 응답이 없으면 요청을 취소하는 fetch (AbortController 사용)
+const fetchWithTimeout = async (url, timeout) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer); // 응답이 왔든 실패했든 타이머 정리
+  }
 };
 
 // 저장소 설명 등에 들어 있는 특수문자가 HTML로 해석되지 않도록 바꿔 줌
@@ -173,6 +274,8 @@ const escapeHTML = (text) =>
   })[char]);
 
 // 저장소 데이터 1개 → 카드 HTML 1개 (구조분해 할당 + 템플릿 리터럴)
+// 카드 한 장을 만드는 일을 이 함수 하나에 모아 둠
+// → 카드 모양을 바꿀 때 여기만 고치면 되고, renderProjects()는 '어떤 카드를 보여 줄지'만 결정함
 const createProjectCard = ({ name, description, html_url, language, stargazers_count }) => `
   <article class="project-card">
     <h3 class="project-card__title">${escapeHTML(name)}</h3>
@@ -217,7 +320,7 @@ const renderFilters = () => {
 
 // 상태 → 화면
 const renderProjects = () => {
-  const { status, repos, errorMessage, filter } = projectsState;
+  const { status, repos, errorDetail, filter } = projectsState;
 
   projectsStatus.innerHTML = '';
   projectsGrid.innerHTML = '';
@@ -229,7 +332,8 @@ const renderProjects = () => {
     `;
   } else if (status === 'error') {
     projectsStatus.innerHTML = `
-      <p>${errorMessage}</p>
+      <p>프로젝트를 불러올 수 없습니다.</p>
+      <p class="projects__error-detail">${errorDetail}</p>
       <button type="button" class="btn btn--outline retry-btn">다시 시도</button>
     `;
   } else if (status === 'empty') {
@@ -250,16 +354,29 @@ const renderProjects = () => {
 const fetchProjects = async () => {
   projectsState.status = 'loading';
   projectsState.filter = '전체';
+  logState('projects/loading', projectsState);
   renderProjects();
 
   try {
-    const response = await fetch(
-      `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`
+    if (!navigator.onLine) throw createFetchError('NETWORK'); // 오프라인이면 요청하지 않음
+
+    const response = await fetchWithTimeout(
+      `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`,
+      FETCH_TIMEOUT
     );
 
-    // 인증 없이 호출하면 시간당 60회 제한 → 넘으면 403 응답
-    if (response.status === 403) throw new Error('RATE_LIMIT');
-    if (!response.ok) throw new Error(`HTTP_${response.status}`);
+    // 응답 코드별 분류
+    if (response.status === 403 || response.status === 429) {
+      // 인증 없이 호출하면 시간당 60회 제한 → 넘으면 403. 한도가 풀리는 시각을 헤더에서 읽음
+      const resetSeconds = Number(response.headers.get('X-RateLimit-Reset'));
+      const resetTime = resetSeconds
+        ? new Date(resetSeconds * 1000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+        : '';
+      throw createFetchError('RATE_LIMIT', resetTime);
+    }
+    if (response.status === 404) throw createFetchError('NOT_FOUND');
+    if (response.status >= 500) throw createFetchError('SERVER');
+    if (!response.ok) throw createFetchError('UNKNOWN');
 
     const data = await response.json();
     const repos = data.filter((repo) => !repo.fork); // filter: 다른 사람 저장소를 복사(fork)한 것은 제외
@@ -267,14 +384,20 @@ const fetchProjects = async () => {
     projectsState.repos = repos;
     projectsState.status = repos.length > 0 ? 'success' : 'empty';
   } catch (error) {
-    console.error('프로젝트 불러오기 실패:', error);
+    // fetch 자체가 실패한 경우: AbortError = 시간 초과, TypeError = 네트워크 문제
+    let { type } = error;
+    if (!type) {
+      if (error.name === 'AbortError') type = 'TIMEOUT';
+      else if (error.name === 'TypeError') type = 'NETWORK';
+      else type = 'UNKNOWN';
+    }
+
+    console.error(`프로젝트 불러오기 실패 (${type}):`, error);
     projectsState.status = 'error';
-    projectsState.errorMessage =
-      error.message === 'RATE_LIMIT'
-        ? '프로젝트를 불러올 수 없습니다. (GitHub 요청 한도 초과 - 잠시 후 다시 시도해 주세요)'
-        : '프로젝트를 불러올 수 없습니다.';
+    projectsState.errorDetail = ERROR_MESSAGES[type](error.resetTime);
   }
 
+  logState(`projects/${projectsState.status}`, projectsState);
   renderProjects();
 };
 
@@ -289,6 +412,7 @@ projectsFilters.addEventListener('click', (event) => {
   if (!button) return;
 
   projectsState.filter = button.dataset.language;
+  logState('projects/filter', { filter: projectsState.filter });
   renderProjects();
 });
 
@@ -310,9 +434,10 @@ const validators = {
   message: (value) => (value.trim() ? '' : '메시지를 입력해 주세요.'),
 };
 
-const formErrors = { name: '', email: '', message: '' }; // 상태
+const formErrors = { name: '', email: '', message: '' }; // 상태: 칸별 에러 문구
+let isFormSent = false;                                    // 상태: 제출 성공 여부
 
-// 상태 → 화면
+// 상태 → 화면 (에러: 빨간 테두리 + 빨간 문구 / 접근성: aria-invalid로 스크린리더에도 알림)
 const renderFieldError = (fieldName) => {
   const input = contactForm.elements[fieldName];
   const errorEl = document.querySelector(`#${fieldName}-error`);
@@ -320,6 +445,12 @@ const renderFieldError = (fieldName) => {
 
   errorEl.textContent = message;
   input.classList.toggle('invalid', Boolean(message));
+  input.setAttribute('aria-invalid', String(Boolean(message)));
+};
+
+// 상태 → 화면 (성공: 초록 테두리 상자 + 체크 표시)
+const renderFormSuccess = () => {
+  formSuccess.textContent = isFormSent ? '메시지가 전송되었습니다. 감사합니다! 😊' : '';
 };
 
 // 한 칸 검사하기 → 통과하면 true
@@ -335,7 +466,8 @@ contactForm.addEventListener('input', (event) => {
   const { name } = event.target;
   if (!(name in validators)) return;
 
-  formSuccess.textContent = '';
+  isFormSent = false;
+  renderFormSuccess();
   validateField(name);
 });
 
@@ -346,13 +478,17 @@ contactForm.addEventListener('submit', (event) => {
   const results = Object.keys(validators).map(validateField);
   const isValid = results.every(Boolean);
 
-  if (!isValid) {
-    formSuccess.textContent = '';
-    return;
-  }
+  isFormSent = isValid;
+  logState('form/submit', { formErrors, isFormSent });
+  renderFormSuccess();
 
-  formSuccess.textContent = '메시지가 전송되었습니다. 감사합니다! 😊';
-  contactForm.reset();
+  if (isValid) {
+    contactForm.reset();
+  } else {
+    // 첫 번째로 잘못된 칸으로 포커스를 옮겨 바로 고칠 수 있게 함
+    const firstInvalid = Object.keys(formErrors).find((key) => formErrors[key]);
+    contactForm.elements[firstInvalid].focus();
+  }
 });
 
 /* =========================================================

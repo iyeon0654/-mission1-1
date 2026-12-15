@@ -1,7 +1,7 @@
 /* =========================================================
    이아연 포트폴리오 - styles.css
    - 모바일 퍼스트: 기본 스타일 = 모바일, 아래쪽 @media에서 화면이 커질 때 덧씌움
-   - 브레이크포인트: 768px(태블릿), 1024px(데스크톱)
+   - 브레이크포인트: 480px(큰 휴대폰), 768px(태블릿), 1024px(데스크톱), 1920px(대형 모니터)
    ========================================================= */
 
 /* ---------------------------------------------------------
@@ -32,9 +32,19 @@
   --space-lg: 40px;
   --space-xl: 80px;
 
-  /* 기타 */
-  --radius: 8px;
+  /* 레이아웃 */
+  --container-width: 1000px;   /* 내용이 넓어질 수 있는 최대 폭 */
   --header-height: 64px;
+
+  /* 모양 */
+  --radius: 8px;               /* 기본 둥근 모서리 */
+  --radius-pill: 999px;        /* 알약 모양 (뱃지, 필터 버튼) */
+
+  /* 컴포넌트별 변수: 컴포넌트 이름으로 시작 → 어디에 쓰는 값인지 바로 알 수 있음 */
+  --btn-padding: 12px 24px;
+  --btn-radius: var(--radius);
+  --card-padding: 24px;
+  --card-radius: 12px;
 }
 
 /* 다크 모드: JS가 <html>에 .dark 클래스(classList.toggle)와 data-theme="dark"를 함께 붙이면
@@ -76,8 +86,38 @@ section[id] {
   scroll-margin-top: var(--header-height);
 }
 
+/* 키보드(Tab)로 이동할 때만 보이는 포커스 테두리 (마우스 클릭 때는 안 보임) */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* JS가 포커스를 옮겨 주는 영역(본문, 섹션)에는 테두리를 그리지 않음 */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* 본문 바로가기: 평소엔 화면 밖에 숨어 있다가 Tab으로 포커스되면 나타남 */
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 16px;
+  z-index: 200;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius);
+  background-color: var(--color-primary);
+  color: white;
+  text-decoration: none;
+  transition: top 0.2s;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
 /* ---------------------------------------------------------
    3. 헤더 & 네비게이션 (Flexbox: 로고 왼쪽, 메뉴 오른쪽)
+   - 로고, 메뉴, 버튼을 '한 줄'로 늘어놓는 1차원 배치 → Flexbox가 알맞음
    --------------------------------------------------------- */
 .header {
   position: sticky; /* 스크롤해도 화면 위에 붙어 있음 */
@@ -97,7 +137,7 @@ section[id] {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 1000px;
+  max-width: var(--container-width);
   height: var(--header-height);
   margin: 0 auto;
   padding: 0 20px;
@@ -167,8 +207,8 @@ section[id] {
    --------------------------------------------------------- */
 .btn {
   display: inline-block;
-  padding: 12px 24px;
-  border-radius: var(--radius);
+  padding: var(--btn-padding);
+  border-radius: var(--btn-radius);
   font-family: inherit;
   font-size: var(--font-size-base);
   text-decoration: none;
@@ -248,7 +288,7 @@ section[id] {
    6. 섹션 공통
    --------------------------------------------------------- */
 .section {
-  max-width: 1000px;
+  max-width: var(--container-width);
   margin: 0 auto;
   padding: var(--space-xl) 20px;
 }
@@ -291,13 +331,14 @@ section[id] {
 
 .skills__item {
   padding: 8px 20px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-surface);
   border: 2px solid var(--color-primary);
 }
 
 /* ---------------------------------------------------------
    9. Projects (Grid: auto-fit + minmax로 자동 반응형)
+   - 카드를 가로(열)와 세로(행)로 '바둑판'처럼 채우는 2차원 배치 → Grid가 알맞음
    --------------------------------------------------------- */
 .projects__grid {
   display: grid;
@@ -312,8 +353,8 @@ section[id] {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding: 24px;
-  border-radius: 12px;
+  padding: var(--card-padding);
+  border-radius: var(--card-radius);
   background-color: var(--color-surface);
   box-shadow: var(--shadow);
   transition: transform 0.3s, box-shadow 0.3s;
@@ -369,7 +410,7 @@ section[id] {
 .filter-btn {
   padding: 6px 16px;
   border: 2px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-surface);
   color: var(--color-text);
   font-family: inherit;
@@ -468,11 +509,28 @@ section[id] {
   font-size: 14px;
 }
 
+/* 성공 메시지: 에러(빨간 글자)와 확실히 구분되도록 초록 테두리 상자 + 체크 표시 */
 .form__success {
   margin: 0;
   text-align: center;
   color: var(--color-success);
   font-weight: 600;
+}
+
+.form__success:not(:empty) {
+  padding: var(--space-sm);
+  border: 2px solid var(--color-success);
+  border-radius: var(--radius);
+}
+
+.form__success:not(:empty)::before {
+  content: '✓ ';
+}
+
+/* 에러 원인 안내 (Projects 에러 상태의 두 번째 줄) */
+.projects__error-detail {
+  margin-top: 0;
+  font-size: 14px;
 }
 
 /* ---------------------------------------------------------
@@ -558,7 +616,17 @@ section[id] {
 }
 
 /* =========================================================
-   14. 반응형 - 태블릿 (768px 이상)
+   14. 반응형 - 큰 휴대폰 (480px 이상)
+   - 기본(480px 미만)은 작은 휴대폰 기준. 화면이 조금 넓어지면 제목만 키움
+   ========================================================= */
+@media (min-width: 480px) {
+  .hero__title {
+    font-size: 42px;
+  }
+}
+
+/* =========================================================
+   15. 반응형 - 태블릿 (768px 이상)
    ========================================================= */
 @media (min-width: 768px) {
   /* 메뉴를 항상 가로로 보여 주고, 햄버거 버튼은 숨김 */
@@ -592,7 +660,7 @@ section[id] {
 }
 
 /* =========================================================
-   15. 반응형 - 데스크톱 (1024px 이상)
+   16. 반응형 - 데스크톱 (1024px 이상)
    ========================================================= */
 @media (min-width: 1024px) {
   .hero {
@@ -605,5 +673,19 @@ section[id] {
 
   .section {
     padding: 100px 20px;
+  }
+}
+
+/* =========================================================
+   17. 반응형 - 대형 모니터 (1920px 이상)
+   - 아주 넓은 화면에서 내용 폭과 제목을 키워 빈 공간이 너무 남지 않게
+   ========================================================= */
+@media (min-width: 1920px) {
+  :root {
+    --container-width: 1200px;
+  }
+
+  .hero__title {
+    font-size: 64px;
   }
 }
