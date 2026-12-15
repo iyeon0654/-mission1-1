@@ -1,5 +1,5 @@
 /* =========================================================
-   이아연 포트폴리오 - main.js
+   이아연 포트폴리오 - app.js
    핵심 흐름: 사용자 이벤트 → 상태(state) 변경 → 화면(DOM) 업데이트
    ========================================================= */
 
@@ -49,7 +49,12 @@ let theme = getInitialTheme(); // 상태
 // 상태 → 화면
 const renderTheme = () => {
   const isDark = theme === 'dark';
+
+  // classList.toggle(클래스, 조건): 다크면 .dark 클래스를 붙이고, 아니면 뗌
+  root.classList.toggle('dark', isDark);
+  // 같은 상태를 data-theme 속성에도 기록 (CSS의 [data-theme="dark"] 변수 세트와 연결)
   root.setAttribute('data-theme', theme);
+
   themeToggle.textContent = isDark ? '☀️' : '🌙';
   themeToggle.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
 };
@@ -65,6 +70,8 @@ renderTheme();
 
 /* =========================================================
    3. 햄버거 메뉴 (모바일)
+   ※ 이벤트는 모두 addEventListener로 연결하고, 파일이 처음 실행될 때 한 번만 등록함
+     (화면을 다시 그릴 때마다 등록하지 않음 → 같은 클릭에 함수가 여러 번 실행되는 중복 등록 방지)
    클릭 → isMenuOpen 상태 변경 → .active 클래스 토글
    ========================================================= */
 let isMenuOpen = false; // 상태

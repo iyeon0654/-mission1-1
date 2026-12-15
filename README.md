@@ -40,12 +40,15 @@ https://iyeon0654.github.io/-mission1-1/
 ```
 ├── index.html          메인 페이지
 ├── css/
-│   └── style.css       스타일시트
+│   └── styles.css      스타일시트
 ├── js/
-│   └── main.js         JavaScript
+│   └── app.js          JavaScript
 ├── images/             이미지 파일 (프로필, 스크린샷)
 └── README.md
 ```
+
+> 파일 이름은 과제 평가 기준에 맞춰 스타일시트는 `css/styles.css`, JavaScript는 `js/app.js`로 통일했습니다.
+> `index.html`에서 `<link rel="stylesheet" href="css/styles.css">`, `<script src="js/app.js" defer></script>`로 연결합니다.
 
 ## 주요 기능
 
@@ -56,7 +59,7 @@ https://iyeon0654.github.io/-mission1-1/
 | 부드러운 스크롤 | 메뉴 클릭 시 해당 섹션으로 부드럽게 이동 |
 | 스크롤 탑 버튼 | 일정 거리 이상 스크롤하면 나타나고, 클릭 시 맨 위로 이동 |
 | 네비게이션 스타일 변경 | 일정 거리 이상 스크롤하면 네비게이션 배경색 변경 |
-| 다크 모드 | 토글 버튼으로 전환, 로컬스토리지에 저장되어 새로고침 후에도 유지 |
+| 다크 모드 | 토글 버튼으로 전환 (`classList.toggle('dark')` + `data-theme`), 로컬스토리지에 저장되어 새로고침 후에도 유지 |
 | 스크롤 애니메이션 | Intersection Observer로 섹션이 보일 때 나타나는 효과 |
 | GitHub 프로젝트 | GitHub API로 저장소 목록을 불러와 카드로 렌더링 (fork 저장소 제외) |
 | 폼 유효성 검사 | 빈 값 / 이메일 형식 검사, 입력칸 아래 에러 메시지, 제출 시 성공 메시지 |
@@ -75,11 +78,68 @@ https://iyeon0654.github.io/-mission1-1/
 
 ## 상태와 렌더링 흐름
 
-1. **다크 모드**: 토글 클릭 → `theme` 상태 변경 → `<html data-theme>` 변경 → CSS 변수 값이 바뀌며 전체 색상 변경
+1. **다크 모드**: 토글 클릭 → `theme` 상태 변경 → `<html>`에 `classList.toggle('dark', isDark)`로 `.dark` 클래스를 붙이고 떼며 `data-theme` 속성도 함께 변경 → CSS 변수 값이 바뀌며 전체 색상 변경
 2. **API 호출**: 요청 시작 → `loading` / `success` / `empty` / `error` 상태 변경 → Projects 섹션 렌더링 변경
 3. **폼 입력**: 입력 → `formErrors` 상태 변경 → 에러 메시지 표시 / 숨김
 4. **햄버거 메뉴**: 클릭 → `isMenuOpen` 상태 변경 → 메뉴 표시 / 숨김
 5. **필터 버튼**: 클릭 → `filter` 상태 변경 → 프로젝트 목록 변경
+
+### 다크 모드 전환 방식
+
+테마는 **`classList.toggle`로 클래스를 붙였다 떼는 방식**으로 전환합니다.
+
+```js
+// js/app.js
+const renderTheme = () => {
+  const isDark = theme === 'dark';
+  root.classList.toggle('dark', isDark);   // 다크면 <html class="dark">, 아니면 클래스 제거
+  root.setAttribute('data-theme', theme);  // 같은 상태를 data-theme 속성에도 기록
+  themeToggle.textContent = isDark ? '☀️' : '🌙';
+};
+```
+
+```css
+/* css/styles.css */
+.dark,
+[data-theme="dark"] {
+  --color-bg: #17131f;
+  --color-text: #ece6f5;
+  /* ... */
+}
+```
+
+- 🌙 버튼 클릭 → `theme` 상태 변경 → `renderTheme()`가 `<html>`에 `.dark` 클래스를 **토글**
+- CSS는 `.dark`(또는 `[data-theme="dark"]`)일 때 **CSS 변수 값만 다크용으로 바꿔 끼움** → 모든 요소가 `var(--color-...)`로 색을 쓰므로 페이지 전체 색이 한 번에 바뀜
+- `classList.toggle(클래스, 조건)`은 조건이 참이면 붙이고 거짓이면 떼므로, 상태(`isDark`)와 화면이 항상 일치함
+- 햄버거 메뉴(`.active`), 스크롤 탑 버튼(`.show`)과 **같은 패턴**(상태 → 클래스 토글 → CSS가 모양 결정)으로 통일
+
+### addEventListener를 쓰는 이유
+
+HTML에 `onclick="..."` 속성을 쓰지 않고, 모든 이벤트를 `js/app.js`에서 `addEventListener`로 연결했습니다.
+
+| | `onclick` (HTML 속성 / 프로퍼티) | `addEventListener` |
+|---|---|---|
+| 코드 위치 | HTML 안에 JS가 섞임 | JS 파일에서만 관리 → **구조(HTML)와 동작(JS) 분리** |
+| 여러 기능 연결 | `요소.onclick = 함수`는 **하나만** 저장, 다시 대입하면 **이전 기능을 덮어써서 사라짐** | 같은 이벤트에 여러 함수를 등록해도 **서로 지우지 않음** |
+| 같은 함수 중복 등록 | 해당 없음 | **같은 함수(같은 참조)를 두 번 등록해도 한 번만 등록됨** |
+| 해제 | `null`을 대입해 전부 제거 | `removeEventListener`로 **원하는 것만** 해제, `{ once: true }`로 한 번만 실행 |
+| 유지보수 | 기능을 추가하다 기존 기능이 사라지는 버그가 생기기 쉬움 | 기능 추가·제거가 독립적이라 **수정이 안전함** |
+
+**중복 등록 방지 (이 프로젝트에서 한 것)**
+
+- 화살표 함수처럼 **이름 없는 함수**는 등록할 때마다 새 함수가 되어, 같은 코드를 여러 번 실행하면 클릭 한 번에 함수가 여러 번 실행될 수 있습니다.
+- 그래서 모든 `addEventListener`는 `app.js`가 처음 실행될 때 **한 번만** 등록하고, `renderProjects()`처럼 화면을 다시 그리는 함수 안에서는 **절대 등록하지 않았습니다.**
+- 필터 버튼과 다시 시도 버튼은 화면을 다시 그릴 때마다 새로 만들어지므로, 버튼마다 이벤트를 붙이지 않고 **항상 있는 바깥 상자에 한 번만 등록하는 이벤트 위임**을 사용했습니다. 버튼이 몇 번 다시 그려져도 이벤트는 하나뿐이라 중복 실행이 생기지 않습니다.
+
+```js
+// 바깥 상자(.projects__filters)에 한 번만 등록 → 안의 버튼이 새로 생겨도 그대로 동작
+projectsFilters.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-btn');
+  if (!button) return;
+  projectsState.filter = button.dataset.language;
+  renderProjects();
+});
+```
 
 ## GitHub API 상태별 화면
 
@@ -105,9 +165,9 @@ https://iyeon0654.github.io/-mission1-1/
 - [x] 폼 요소에 `<label>` 연결 (for-id 매칭)
 
 ### 3. CSS 스타일링 (레이아웃 & 반응형)
-- [x] 외부 스타일시트(`css/style.css`) 사용
+- [x] 외부 스타일시트(`css/styles.css`) 사용
 - [x] CSS 변수(`:root`)로 색상, 폰트, 간격 정의
-- [x] 다크 모드용 CSS 변수 별도 정의 (`[data-theme="dark"]`)
+- [x] 다크 모드용 CSS 변수 별도 정의 (`.dark, [data-theme="dark"]`)
 - [x] 네비게이션: Flexbox (로고 왼쪽, 메뉴 오른쪽)
 - [x] Projects 카드: Grid (`auto-fit`, `minmax`)
 - [x] 모바일 퍼스트, 브레이크포인트 768px / 1024px
@@ -118,7 +178,7 @@ https://iyeon0654.github.io/-mission1-1/
 ### 4. JavaScript 기초 (DOM & 이벤트)
 - [x] JavaScript 파일을 `defer` 속성으로 연결
 - [x] `var` 대신 `const`, `let`만 사용
-- [x] `onclick` 속성 없이 `addEventListener`로 이벤트 연결
+- [x] `onclick` 속성 없이 `addEventListener`로 이벤트 연결 (이유와 중복 등록 방지: [addEventListener를 쓰는 이유](#addeventlistener를-쓰는-이유))
 - [x] `querySelector`, `querySelectorAll`로 요소 선택
 - [x] `textContent`, `innerHTML`로 내용 변경
 - [x] `classList.add`, `remove`, `toggle`로 클래스 조작
@@ -130,7 +190,7 @@ https://iyeon0654.github.io/-mission1-1/
 - [x] 부드러운 스크롤
 - [x] 스크롤 탑 버튼 (300px 이상에서 표시)
 - [x] 네비게이션 스타일 변경 (60px 이상에서 배경색 변경)
-- [x] 다크 모드 + 로컬스토리지 저장
+- [x] 다크 모드 + 로컬스토리지 저장 (`classList.toggle('dark', isDark)`로 테마 클래스 전환)
 - [x] 스크롤 애니메이션 (Intersection Observer, threshold 0.2)
 
 ### 6. 폼 UX
@@ -227,8 +287,8 @@ https://iyeon0654.github.io/-mission1-1/
 | 파일 | 비유 | 하는 일 | 이 프로젝트의 파일 |
 |---|---|---|---|
 | **HTML** | 뼈대 | 제목, 사진, 버튼 같은 **내용과 구조** | `index.html` |
-| **CSS** | 옷, 화장 | 색깔, 크기, 배치 같은 **꾸미기** | `css/style.css` |
-| **JavaScript** | 근육 | 버튼을 누르면 뭔가 바뀌는 **움직임** | `js/main.js` |
+| **CSS** | 옷, 화장 | 색깔, 크기, 배치 같은 **꾸미기** | `css/styles.css` |
+| **JavaScript** | 근육 | 버튼을 누르면 뭔가 바뀌는 **움직임** | `js/app.js` |
 
 그래서 만드는 순서도 **뼈대(HTML) → 옷(CSS) → 움직임(JS)** 이었어요.
 React, Vue 같은 유명한 도구들도 결국 브라우저에서는 이 세 가지로 바뀌어서 동작해요. 그래서 이 세 가지가 웹 개발의 기초예요.
@@ -257,8 +317,8 @@ HTML은 `< >` 꺾쇠로 감싼 **태그**로 이루어져 있어요. 대부분 *
   <meta charset="UTF-8">                 ← 한글 안 깨지게
   <meta name="viewport" content="...">   ← 휴대폰에서도 화면 크기에 맞게
   <title>아연의 첫 웹사이트</title>        ← 브라우저 탭 제목
-  <link rel="stylesheet" href="css/style.css">   ← 옷(CSS) 연결
-  <script src="js/main.js" defer></script>       ← 근육(JS) 연결
+  <link rel="stylesheet" href="css/styles.css">   ← 옷(CSS) 연결
+  <script src="js/app.js" defer></script>       ← 근육(JS) 연결
 </head>
 <body>                   ← 여기부터 화면에 실제로 보이는 내용
 ```
@@ -389,7 +449,8 @@ body {
 #### 다크 모드의 원리
 
 ```css
-[data-theme="dark"] {        /* <html data-theme="dark">일 때만 */
+.dark,
+[data-theme="dark"] {        /* <html class="dark"> 또는 data-theme="dark"일 때만 */
   --color-bg: #17131f;       /* 이름표의 "값"만 바꿔 끼움 */
   --color-text: #ece6f5;
   --color-primary: #a78bfa;
@@ -397,7 +458,7 @@ body {
 ```
 
 - 나머지 CSS는 전부 `var(--color-bg)`처럼 **이름표로만** 색을 쓰고 있어요.
-- 그래서 JS가 `<html>`에 `data-theme="dark"`를 붙이기만 하면, 이름표의 값이 바뀌면서 **페이지 전체 색이 한 번에** 바뀌어요.
+- 그래서 JS가 `<html>`에 `classList.toggle('dark', isDark)`로 `.dark` 클래스를 붙이기만 하면, 이름표의 값이 바뀌면서 **페이지 전체 색이 한 번에** 바뀌어요. (같은 상태를 `data-theme` 속성에도 기록해 둬요.)
 - 다크 모드를 만들 때 CSS를 새로 쓴 게 아니라 **이름표 값만 한 세트 더** 만든 거예요.
 
 ---
@@ -563,7 +624,7 @@ body {
 #### defer
 
 ```html
-<script src="js/main.js" defer></script>
+<script src="js/app.js" defer></script>
 ```
 
 `<head>`에 JS를 넣으면 HTML보다 먼저 실행돼서, 아직 만들어지지 않은 버튼을 찾다가 실패할 수 있어요. `defer`는 **HTML을 다 읽은 다음에** JS를 실행하게 해 줘요.
@@ -642,7 +703,11 @@ hamburger.addEventListener('click', () => {
 ```
 
 "햄버거 버튼이 **클릭**되면, 이 함수를 실행해라."
-HTML에 `onclick="..."`을 직접 쓰지 않는 이유: HTML(구조)과 JS(동작)를 **각자 파일에 분리**해야 코드가 깔끔하고, 한 요소에 여러 동작을 연결할 수도 있어요.
+HTML에 `onclick="..."`을 직접 쓰지 않는 이유:
+- HTML(구조)과 JS(동작)를 **각자 파일에 분리**해서 코드가 깔끔해요.
+- `요소.onclick = 함수`는 함수를 **하나만** 담아서, 다른 기능을 또 대입하면 **앞의 기능이 지워져요.** `addEventListener`는 여러 개를 등록해도 서로 안 지워요.
+- 같은 함수를 두 번 등록해도 한 번만 등록되고, `removeEventListener`로 원하는 것만 뗄 수 있어요.
+- ⚠️ 단, 화살표 함수처럼 이름 없는 함수는 매번 새 함수라서, 등록 코드를 여러 번 실행하면 **중복 등록**돼요. 그래서 이벤트는 파일 처음에 **한 번만** 등록하고, 다시 생기는 버튼은 아래의 **이벤트 위임**으로 처리했어요. (자세한 표: [addEventListener를 쓰는 이유](#addeventlistener를-쓰는-이유))
 
 | 이벤트 | 언제 | 이 프로젝트에서 |
 |---|---|---|
@@ -715,6 +780,7 @@ projectsFilters.addEventListener('click', (event) => {
 let theme = getInitialTheme();             // ① 상태
 
 const renderTheme = () => {                // ③ 상태 → 화면
+  root.classList.toggle('dark', theme === 'dark');   // 클래스 토글
   root.setAttribute('data-theme', theme);
   themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
 };
@@ -986,7 +1052,7 @@ git config --global user.email "351357684+iyeon0654@users.noreply.github.com"
 | 겪은 문제 | 원인 | 해결 |
 |---|---|---|
 | `bash git --version` → `cannot execute binary file` | 문서의 코드 상자 위 `bash`는 "bash 코드예요"라는 **표시**인데 명령어로 같이 쳤음 | `bash`를 빼고 `git --version`만 입력 |
-| CSS를 쳤더니 `syntax error near unexpected token` | CSS를 **터미널**에 입력함 | CSS는 **편집기에서 `style.css` 파일 안에** 적고 `Ctrl + S` |
+| CSS를 쳤더니 `syntax error near unexpected token` | CSS를 **터미널**에 입력함 | CSS는 **편집기에서 `styles.css` 파일 안에** 적고 `Ctrl + S` |
 | CSS를 고쳤는데 화면이 그대로 | `width`를 `widih`로 **오타** | 철자 확인. CSS는 틀린 단어를 조용히 무시함 |
 | 몇 줄이 동작하지 않음 | 설명용 `← 추가` 글자까지 붙여 넣음 | 메모는 `/* 주석 */`으로 |
 | 터미널에서 `Ctrl + V`가 안 됨 | 터미널은 붙여넣기 키가 다름 | **`Ctrl + Shift + V`** (복사는 `Ctrl + Shift + C`) |
@@ -1037,7 +1103,7 @@ Flexbox는 내용물을 **한 방향**(가로 또는 세로)으로 줄 세울 �
 
 Grid는 **가로와 세로를 동시에** 칸으로 나눌 때 써요. 프로젝트 카드처럼 여러 줄, 여러 칸으로 배치해야 하는 곳에 썼어요. `repeat(auto-fit, minmax(260px, 300px))`로 화면 폭에 따라 3열, 2열, 1열이 자동으로 바뀌게 했어요.
 
-📍 내 코드: `style.css`의 `.nav`, `.skills__list` (Flexbox), `.projects__grid` (Grid)
+📍 내 코드: `styles.css`의 `.nav`, `.skills__list` (Flexbox), `.projects__grid` (Grid)
 </details>
 
 <details>
@@ -1045,9 +1111,9 @@ Grid는 **가로와 세로를 동시에** 칸으로 나눌 때 써요. 프로젝
 
 먼저 `document.querySelector('.hamburger')`처럼 CSS 선택자로 조작할 요소를 찾아서 변수에 담아요. 그다음 `hamburger.addEventListener('click', 함수)`로 "이 요소가 클릭되면 이 함수를 실행해라"라고 연결해요. 함수 안에서는 상태를 바꾸고, 화면을 다시 그리는 함수를 불러요.
 
-HTML에 `onclick`을 쓰지 않은 이유는 구조(HTML)와 동작(JS)을 분리하기 위해서예요.
+HTML에 `onclick`을 쓰지 않은 이유는 구조(HTML)와 동작(JS)을 분리하고, 여러 기능을 서로 덮어쓰지 않고 등록할 수 있어서예요. `onclick`은 하나만 담을 수 있어서 기능을 추가하면 앞의 기능이 사라지거든요. 또 이벤트는 파일 처음에 한 번만 등록하고, 다시 그려지는 버튼은 바깥 상자에 거는 이벤트 위임으로 처리해서 **중복 등록**을 막았어요.
 
-📍 내 코드: `main.js`의 1번(요소 선택), 3번(햄버거 메뉴)
+📍 내 코드: `app.js`의 1번(요소 선택), 3번(햄버거 메뉴)
 </details>
 
 <details>
@@ -1060,7 +1126,7 @@ HTML에 `onclick`을 쓰지 않은 이유는 구조(HTML)와 동작(JS)을 분�
 
 이런 문법을 쓰면 코드가 짧아지고, `filter`처럼 이름에 "무엇을 하려는지"가 드러나서 읽기 쉬워요.
 
-📍 내 코드: `main.js`의 7번(Projects)
+📍 내 코드: `app.js`의 7번(Projects)
 </details>
 
 <details>
@@ -1070,15 +1136,15 @@ HTML에 `onclick`을 쓰지 않은 이유는 구조(HTML)와 동작(JS)을 분�
 
 요청을 시작할 때 상태를 `loading`으로 바꿔서 스피너를 보여 주고, 성공하면 `success`(카드 목록), 저장소가 없으면 `empty`("표시할 프로젝트가 없습니다"), 실패하면 `error`("프로젝트를 불러올 수 없습니다" + 다시 시도 버튼)로 바꿔요. 화면은 `renderProjects()`가 이 상태를 보고 그려요. 요청 한도를 넘어서 403이 오면 그 안내도 덧붙였어요.
 
-📍 내 코드: `main.js`의 `fetchProjects`, `renderProjects`
+📍 내 코드: `app.js`의 `fetchProjects`, `renderProjects`
 </details>
 
 <details>
 <summary><b>Q6. 하나의 기능에서 이벤트 → 상태 변경 → DOM 업데이트가 어떻게 연결되나요?</b></summary>
 
-다크 모드로 설명하면, 사용자가 🌙 버튼을 **클릭(이벤트)**하면 `theme` 변수를 `'dark'`로 **바꾸고(상태 변경)** 로컬스토리지에 저장해요. 그다음 `renderTheme()`가 `theme` 값을 보고 `<html>`에 `data-theme="dark"`를 붙이고 버튼 아이콘을 ☀️로 바꿔요(**DOM 업데이트**). 그러면 CSS 변수 값이 다크 모드용으로 바뀌면서 전체 색이 바뀌어요.
+다크 모드로 설명하면, 사용자가 🌙 버튼을 **클릭(이벤트)**하면 `theme` 변수를 `'dark'`로 **바꾸고(상태 변경)** 로컬스토리지에 저장해요. 그다음 `renderTheme()`가 `theme` 값을 보고 `classList.toggle('dark', isDark)`로 `<html>`에 `.dark` 클래스를 붙이고(`data-theme`도 함께 기록) 버튼 아이콘을 ☀️로 바꿔요(**DOM 업데이트**). 그러면 CSS 변수 값이 다크 모드용으로 바뀌면서 전체 색이 바뀌어요.
 
 중요한 건 화면을 직접 여기저기 고치지 않고, **상태만 바꾸면 render 함수가 상태에 맞게 화면을 그린다**는 거예요. 이게 React의 상태-렌더링 흐름의 기초예요.
 
-📍 내 코드: `main.js`의 2번(다크 모드)
+📍 내 코드: `app.js`의 2번(다크 모드)
 </details>
